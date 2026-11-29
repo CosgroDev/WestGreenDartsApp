@@ -167,9 +167,27 @@ export function halfPreference(matches: MatchResult[]): HalfPreference {
 }
 
 /**
+ * How many draws in a row a player is on *towards the limit*, counted up to
+ * and including their latest match. Two draws on the bounce costs the spot,
+ * and the player then has to win it back in the play-off games, so that
+ * second draw also restarts the count: the next match they play is draw 1
+ * again. Wins and losses reset it too. `matches` is most recent first.
+ */
+export function drawStreak(matches: MatchResult[]): number {
+  let streak = 0;
+  for (let i = matches.length - 1; i >= 0; i--) {
+    if (matches[i].result !== "D") streak = 0;
+    else streak = streak === 1 ? 2 : 1;
+  }
+  return streak;
+}
+
+/**
  * Suggested team for the next fixture:
  * - won their last match -> in
- * - drew their last match, but not two draws on the bounce -> in
+ * - drew their last match, and it's the first of a fresh run of draws -> in
+ * Two draws on the bounce loses the spot. Losing it restarts the draw count,
+ * so a player who wins their way back in and draws again keeps their spot.
  * Anything else leaves the spot up for grabs. A loss before the drawn
  * game doesn't matter: a single draw still holds your spot.
  */
@@ -182,7 +200,8 @@ export function suggestTeam(form: PlayerForm[], teamSize = 6): TeamSuggestion {
 
       let reason: string | null = null;
       if (last === "W") reason = "Won last match";
-      else if (last === "D" && previous !== "D") reason = "Drew last match";
+      else if (last === "D" && drawStreak(p.matches) === 1)
+        reason = previous === "D" ? "Drew last match (draw count restarted)" : "Drew last match";
       if (!reason) return null;
 
       const wins = lastTwo.filter((r) => r === "W").length;

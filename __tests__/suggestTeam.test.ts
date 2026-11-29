@@ -1,4 +1,4 @@
-import { halfPreference, suggestTeam, type MatchResult, type PlayerForm } from "../src/data/form";
+import { drawStreak, halfPreference, suggestTeam, type MatchResult, type PlayerForm } from "../src/data/form";
 
 const match = (result: "W" | "D" | "L", i: number, half: 1 | 2 = 1): MatchResult => ({
   result,
@@ -32,6 +32,20 @@ describe("suggestTeam", () => {
     expect(res.picks.map((p) => p.player_id).sort()).toEqual(["draw-then-loss", "draw-then-win"]);
   });
 
+  it("restarts the draw count once two draws have cost the spot", () => {
+    const res = suggestTeam([
+      // most recent first: D, D lost the spot, then they played back in and drew again
+      player("back-in-and-drew", ["D", "D", "D"]),
+      // drew again after that: two draws on the bounce in the new run
+      player("two-in-new-run", ["D", "D", "D", "D"]),
+      player("third-run", ["D", "D", "D", "D", "D"])
+    ]);
+    expect(res.picks.map((p) => p.player_id).sort()).toEqual(["back-in-and-drew", "third-run"]);
+    expect(res.picks.find((p) => p.player_id === "back-in-and-drew")?.reason).toBe(
+      "Drew last match (draw count restarted)"
+    );
+  });
+
   it("a single drawn match still qualifies", () => {
     const res = suggestTeam([player("one-draw", ["D"])]);
     expect(res.picks.map((p) => p.player_id)).toEqual(["one-draw"]);
@@ -48,6 +62,19 @@ describe("suggestTeam", () => {
     const res = suggestTeam([player("cold", ["L", "L"])]);
     expect(res.picks).toHaveLength(0);
     expect(res.openSpots).toBe(6);
+  });
+});
+
+describe("drawStreak", () => {
+  const ms = (results: ("W" | "D" | "L")[]) => results.map((r, i) => match(r, i));
+  it("counts draws towards the limit, restarting after the second", () => {
+    expect(drawStreak(ms([]))).toBe(0);
+    expect(drawStreak(ms(["W"]))).toBe(0);
+    expect(drawStreak(ms(["D", "W"]))).toBe(1);
+    expect(drawStreak(ms(["D", "D", "W"]))).toBe(2);
+    expect(drawStreak(ms(["D", "D", "D"]))).toBe(1);
+    expect(drawStreak(ms(["D", "D", "D", "D"]))).toBe(2);
+    expect(drawStreak(ms(["D", "L", "D"]))).toBe(1);
   });
 });
 
