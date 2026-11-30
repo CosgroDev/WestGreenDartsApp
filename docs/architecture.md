@@ -52,6 +52,10 @@ Scoring is event-based: each visit is a `scoring_events` row, and state is rebui
 
 - The league scoring screen keeps the one unconfirmed visit in local storage (`src/lib/pendingVisit.ts`) and resends it, with the same request ID, if the page reloads before the server answers.
 
+### Live scoreboard
+
+The dashboard shows every match in progress (and, for 15 minutes, its result) as a live scoreboard. There is no browser database client, so spectators poll instead of subscribing: `src/app/dashboard/LiveMatches.tsx` calls `GET /api/live-matches?v=<version>` every 4 seconds while a leg is on and the page is visible (every 20 seconds otherwise, to notice a match starting). The version is built from each shown game's `revision`, which every scoring command bumps, so an unchanged poll costs one small `games` query; visits are read only when something changed (`src/data/liveMatches.ts`). Which games to show and what each board says is pure logic in `src/lib/liveMatch.ts`. A leg left in progress for over 12 hours is shown as unfinished rather than live.
+
 Do not change these RPC signatures without a plan for old and new app instances running side by side during a deploy.
 
 ## Statistics
