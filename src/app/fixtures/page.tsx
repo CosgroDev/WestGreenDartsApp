@@ -282,7 +282,7 @@ export default async function FixturesPage({
             <div>
               <h2 className="text-lg font-semibold">Suggested team</h2>
               <p className="text-xs text-slate-500">
-                vs {upcoming.opponent} · win your last match, or draw just 1 of your last 2, and you keep your spot.
+                vs {upcoming.opponent} · win your last match, or draw it without it being your second draw on the bounce, and you keep your spot. Two draws in a row loses it, and the count starts again once you play back in.
                 Half tags show where a player&apos;s record is strongest (games 1–3 vs 4–6).
               </p>
             </div>
