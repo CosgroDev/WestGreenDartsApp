@@ -66,7 +66,7 @@ try {
   await type('4826'); await unlock.click();
   await page.waitForURL('**/dashboard');
   assert.equal((await one('select count(*)::int n from pin_attempts')).n, 0, 'Successful sign-in clears the attempt record');
-  await page.getByRole('link', { name: 'Resume scoring', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'Score this match', exact: true }).waitFor();
   console.log('SMOKE_SIGN_IN_PASS');
 
   // 4. Score a full leg: 180, 180, 141 against two opponent visits.
@@ -115,7 +115,28 @@ try {
   assert.equal(await live(), 1, 'A replayed visit was recorded twice');
   console.log('SMOKE_RELOAD_RECOVERY_PASS: an unconfirmed visit is resent once after a reload');
 
-  // 5c. Losing the connection is announced on the scoring screen.
+  // 5c. A spectator's dashboard follows the match without being reloaded.
+  const spectatorContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await spectatorContext.addCookies([stack.sessionCookie()]);
+  const spectator = await spectatorContext.newPage();
+  const spectatorErrors = watchPage(spectator);
+  await spectator.goto(url('/dashboard'));
+  const board = spectator.getByRole('region', { name: 'Match: Smoke Player vs Visitor One' });
+  await board.getByText('Live · Leg 2').waitFor();
+  await board.getByText('456', { exact: true }).waitFor();
+  await spectator.evaluate(() => { window.__notReloaded = true; });
+  await until('keypad ready', async () => await enter.isVisible() && !(await enter.isDisabled()));
+  await type(100); await enter.click();
+  await board.getByText('401', { exact: true }).waitFor({ timeout: 15000 });
+  await board.getByText('Last 100').waitFor();
+  assert.equal(await spectator.evaluate(() => window.__notReloaded), true, 'The spectator page reloaded to show the score');
+  assert.ok(await spectator.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Live scoreboard overflows a phone screen');
+  await spectator.screenshot({ path: 'smoke-verification/live-scoreboard.png' });
+  assert.deepEqual(spectatorErrors, [], 'Script errors on the spectator dashboard');
+  await spectatorContext.close();
+  console.log('SMOKE_SPECTATOR_PASS: the dashboard scoreboard updates without a reload');
+
+  // 5d. Losing the connection is announced on the scoring screen.
   await context.setOffline(true);
   await page.getByText(/No connection/).waitFor();
   await context.setOffline(false);
@@ -125,7 +146,8 @@ try {
   // 6. The dashboard reflects the leg that was just played.
   //    Season statistics are cached: the completed leg must have dropped the
   //    cache, and a second load must be served from it.
-  const eventReads = () => stack.trace.filter(t => t.table === 'scoring_events').length;
+  // The live scoreboard reads the visits of the leg in progress; only statistics reads count here.
+  const eventReads = () => stack.trace.filter(t => t.table === 'scoring_events' && !decodeURIComponent(t.query).includes('game_id=in.(' + legTwo + ')')).length;
   let before = eventReads();
   await page.goto(url('/dashboard'));
   await page.getByText('Smoke Player').first().waitFor();

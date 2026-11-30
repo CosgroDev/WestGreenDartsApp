@@ -4,7 +4,7 @@ export const revalidate = 0;
 import Link from "next/link";
 import { getDashboardStatistics } from "@/data/dashboard";
 import { Suspense, type ReactNode } from "react";
-import { ResumeMatch } from "./ResumeMatch";
+import { LiveMatchesSection } from "./LiveMatchesSection";
 import { PerformanceCharts } from "./PerformanceCharts";
 import { buildPerformanceLeaderboard } from "@/lib/playerPerformance";
 import { buildPlayerAuras } from "@/lib/playerAura";
@@ -87,7 +87,7 @@ export default async function DashboardPage() {
         )}
       </header>
 
-      <Suspense fallback={<div className="card text-sm text-slate-600" role="status">Checking for a live match…</div>}><ResumeMatch /></Suspense>
+      <Suspense fallback={<div className="card text-sm text-slate-600" role="status">Checking for a live match…</div>}><LiveMatchesSection /></Suspense>
 
       {seasonToDate && seasonToDate.anomalies.length > 0 && (
         <section className="card !border-red-200 !bg-red-50">

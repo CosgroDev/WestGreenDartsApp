@@ -25,6 +25,22 @@ const RPC_PARAMETERS = {
 const TABLES = new Set(['players', 'seasons', 'fixtures', 'games', 'scoring_events', 'practice_sessions', 'practice_games',
   'practice_events', 'game_121_sessions', 'game_121_turns', 'player_ai_insights']);
 const at = (row, path) => path.split('.').reduce((value, k) => value?.[k], row);
+const unquote = value => value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
+/** Whether a row passes one PostgREST filter, such as `eq.x`, `in.(a,b)`, `is.null` or `gte."2026-01-01T00:00:00Z"`. */
+function matches(row, column, filter) {
+  const value = at(row, column);
+  if (filter.startsWith('eq.')) return String(value) === unquote(filter.slice(3));
+  if (filter.startsWith('in.(')) return filter.slice(4, -1).split(',').includes(String(value));
+  if (filter === 'is.null') return value == null;
+  if (filter.startsWith('gte.')) {
+    if (value == null) return false;
+    const bound = unquote(filter.slice(4));
+    return value instanceof Date ? value.getTime() >= Date.parse(bound) : String(value) >= bound;
+  }
+  throw new Error('Unsupported filter ' + column + '=' + filter);
+}
+/** Split `(a.eq.x,b.gte."y,z")` into its conditions, keeping quoted commas. */
+const orConditions = value => value.slice(1, -1).match(/(?:[^,"]|"[^"]*")+/g) ?? [];
 
 export async function createDatabase() {
   const db = new PGlite();
@@ -62,7 +78,7 @@ export async function startStack({ db, team, pinHash = 'performance-pin', appPor
         return;
       }
       assert.equal(req.method, 'GET', 'The adapter serves reads and RPCs only: ' + req.method + ' ' + name);
-      assert.ok(TABLES.has(name), 'Unexpected table ' + name); trace.push({ table: name });
+      assert.ok(TABLES.has(name), 'Unexpected table ' + name); trace.push({ table: name, query: url.search });
       let rows = (await db.query('select * from public.' + name)).rows;
       if (name === 'games' || name === 'fixtures' || name === 'practice_sessions' || name === 'game_121_sessions') {
         const players = (await db.query('select * from players')).rows;
@@ -80,10 +96,10 @@ export async function startStack({ db, team, pinHash = 'performance-pin', appPor
       }
       for (const [column, value] of url.searchParams) {
         if (['select', 'order', 'limit', 'offset'].includes(column)) continue;
-        if (value.startsWith('eq.')) rows = rows.filter(r => String(at(r, column)) === value.slice(3));
-        else if (value.startsWith('in.(')) { const ids = value.slice(4, -1).split(','); rows = rows.filter(r => ids.includes(String(at(r, column)))); }
-        else if (value === 'is.null') rows = rows.filter(r => at(r, column) == null);
-        else throw new Error('Unsupported filter ' + column + '=' + value);
+        if (column === 'or') {
+          const conditions = orConditions(value).map(c => { const dot = c.indexOf('.'); return [c.slice(0, dot), c.slice(dot + 1)]; });
+          rows = rows.filter(r => conditions.some(([col, filter]) => matches(r, col, filter)));
+        } else rows = rows.filter(r => matches(r, column, value));
       }
       const orders = (url.searchParams.get('order') || '').split(',').filter(Boolean);
       rows.sort((a, b) => { for (const order of orders) { const [column, direction] = order.split('.'), av = at(a, column), bv = at(b, column); if (av !== bv) return (av > bv ? 1 : -1) * (direction === 'desc' ? -1 : 1); } return 0; });
