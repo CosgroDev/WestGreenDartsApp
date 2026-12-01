@@ -50,6 +50,9 @@ export type GameRow = {
 /** The columns a fixture list needs from each of its games. */
 export type GameStatusRow = Pick<GameRow, "status" | "winner" | "deleted">;
 
+/** A fixture list's game: its status plus what groups its legs into matches. */
+export type FixtureGameRow = GameStatusRow & Pick<GameRow, "match_id" | "west_green_player_id" | "opponent_player">;
+
 export type EventRow = {
   id: number;
   game_id: string;
@@ -75,7 +78,7 @@ export type FixtureRow = {
   ai_team_review?: string | null;
   ai_team_review_at?: string | null;
   seasons?: Embedded<SeasonRef>;
-  games?: GameStatusRow[];
+  games?: FixtureGameRow[];
 };
 
 /** A leg as selected by the match pages, which do not always read the fixture or winner. */

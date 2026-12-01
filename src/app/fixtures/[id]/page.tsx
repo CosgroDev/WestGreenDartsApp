@@ -7,6 +7,7 @@ import { getFixtureById } from "@/data/fixtures";
 import { getPlayers } from "@/data/players";
 import { getGamesForFixture, type Game } from "@/data/games";
 import { getSeasonOpposition } from "@/data/stats";
+import { isMatchComplete, MATCHES_PER_FIXTURE } from "@/lib/fixtureStatus";
 import { DIFFICULTY_LABEL, DIFFICULTY_TONE, fieldAverage, gameDifficulty, signed, type Difficulty } from "@/lib/opposition";
 import { deleteMatchAction } from "./actions";
 import { CreateGameForm } from "./CreateGameClient";
@@ -119,7 +120,9 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
       westWins: displayWestWins,
       oppWins: displayOppWins,
       resultLabel,
-      status: latest?.status ?? "in_progress",
+      // A match between legs stays in progress; "Score now" opens the finished
+      // leg, which starts the next one.
+      status: isMatchComplete(sorted) ? "completed" : "in_progress",
       latestGameId: latest?.id,
       westPlayerName: sorted[0]?.west_green_player_name || "TBD",
       opponentPlayer: sorted[0]?.opponent_player || "Opponent",
@@ -133,7 +136,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
     };
   });
 
-  const maxGames = 6;
+  const maxGames = MATCHES_PER_FIXTURE;
   const disableCreate = grouped.length >= maxGames;
   const allMatchesComplete =
     grouped.length >= maxGames && grouped.every((g) => g.status !== "in_progress");
@@ -302,7 +305,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
           Create game {grouped.length}/{maxGames}
         </h3>
         {disableCreate && (
-          <p className="text-sm text-red-600 mb-2">Maximum of 6 games per fixture reached.</p>
+          <p className="text-sm text-red-600 mb-2">Maximum of {maxGames} games per fixture reached.</p>
         )}
         <CreateGameForm fixtureId={fixture.id} disable={disableCreate} players={players} />
       </section>

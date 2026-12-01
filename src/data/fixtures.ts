@@ -1,5 +1,6 @@
-import { type FixtureRow, type GameStatusRow, type SeasonRef } from "@/lib/dbRows";
+import { type FixtureGameRow, type FixtureRow, type GameStatusRow, type SeasonRef } from "@/lib/dbRows";
 import { allRows } from "@/lib/database";
+import { fixtureStatus, type FixtureStatus } from "@/lib/fixtureStatus";
 import { supabaseServer } from "@/lib/supabaseServer";
 
 export type Fixture = {
@@ -11,8 +12,8 @@ export type Fixture = {
   notes: string | null;
   home: boolean;
   games_count: number;
-  status?: "win" | "loss" | "draw" | "in_progress" | "scheduled";
-  games?: { winner: string | null; status: string; deleted?: boolean | null }[];
+  status?: FixtureStatus;
+  games?: FixtureGameRow[];
 };
 
 export type FixtureDetail = {
@@ -38,7 +39,7 @@ export async function getFixtures(seasonId?: string, includeGames = true): Promi
     .select(
       `id, starts_at, opponent, venue, notes, home,
        seasons(name)
-       ${includeGames ? ", games:games(status,winner,deleted)" : ""}`
+       ${includeGames ? ", games:games(status,winner,deleted,match_id,west_green_player_id,opponent_player)" : ""}`
     )
     .order("starts_at", { ascending: true }).order("id", { ascending: true });
     if (seasonId) query = query.eq("season_id", seasonId);
@@ -47,9 +48,10 @@ export async function getFixtures(seasonId?: string, includeGames = true): Promi
 
   if (error || !data) return [];
 
+  const now = Date.now();
   return data.map((f: FixtureRow) => {
     const seasonName = Array.isArray(f.seasons) ? f.seasons[0]?.name ?? "" : f.seasons?.name ?? "";
-    const activeGames = (f.games || []).filter((g: GameStatusRow) => g.deleted === false || g.deleted == null);
+    const activeGames = (f.games || []).filter((g: FixtureGameRow) => g.deleted === false || g.deleted == null);
     return {
       id: f.id,
       season: seasonName,
@@ -60,21 +62,7 @@ export async function getFixtures(seasonId?: string, includeGames = true): Promi
       home: f.home,
       games_count: activeGames.length,
       games: activeGames,
-      status: !includeGames ? undefined : (() => {
-        // No games added yet → the fixture is merely scheduled/upcoming.
-        if (activeGames.length === 0) return "scheduled";
-        // Any game still being played → the fixture is actively in progress,
-        // even if some games have already been completed.
-        const hasInProgress = activeGames.some((g: GameStatusRow) => g.status !== "completed");
-        if (hasInProgress) return "in_progress";
-        // All games completed → settle the fixture result.
-        const completed = activeGames.filter((g: GameStatusRow) => g.status === "completed");
-        const wins = completed.filter((g: GameStatusRow) => g.winner === "west_green").length;
-        const losses = completed.filter((g: GameStatusRow) => g.winner === "opponent").length;
-        if (wins > losses) return "win";
-        if (losses > wins) return "loss";
-        return "draw";
-      })()
+      status: includeGames ? fixtureStatus(activeGames, f.starts_at, now) : undefined
     };
   });
 }

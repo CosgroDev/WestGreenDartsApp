@@ -1,11 +1,11 @@
 import { fixtureOf, type GameRow } from "@/lib/dbRows";
 import { allRows } from "@/lib/database";
+import { MATCHES_PER_FIXTURE } from "@/lib/fixtureStatus";
 import { matchKey } from "@/lib/matchKey";
 import { supabaseServer } from "@/lib/supabaseServer";
 
 // A fixture is a night of up to 6 singles matches (each West Green player vs
 // one opponent, played over a set of legs). Mirrors the fixture page.
-const MATCHES_PER_FIXTURE = 6;
 
 export type SeasonFixtureResult = {
   fixtureId: string;
