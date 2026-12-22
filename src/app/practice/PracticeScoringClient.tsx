@@ -306,7 +306,7 @@ export default function PracticeScoringClient() {
     );
   }
 
-  // In-progress scoring: the same layout, keypad and quick scores as a league match
+  // In-progress scoring: the same layout and keypad as a league match
   const locked = pending || saveError !== null || !meta;
   const throwerName = activeSide === "a" ? playerAName : playerBName;
   const remaining = activeSide === "a" ? remainingA : remainingB;
@@ -390,13 +390,6 @@ export default function PracticeScoringClient() {
                 </button>
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600">{throwerName} scored</span>
                 <span className="score-remaining text-4xl text-slate-900">{inputScore}</span>
-              </div>
-              <div className="grid grid-cols-6 gap-1.5">
-                {[26, 45, 60, 85, 100, 140].map((score) => (
-                  <button key={score} type="button" className="quick-score" onClick={() => enterScore(score)} disabled={locked}>
-                    {score}
-                  </button>
-                ))}
               </div>
               <ScoreKeypad
                 keyClass=""

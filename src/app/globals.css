@@ -331,22 +331,10 @@ textarea {
   color: rgb(var(--c-on-accent));
 }
 
-.quick-score {
-  min-height: 44px;
-  border-radius: 12px;
-  border: 1px solid rgb(var(--c-slate-300));
-  background: rgb(var(--c-slate-100));
-  color: rgb(var(--c-slate-700));
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.keypad-key,
-.quick-score {
+.keypad-key {
   touch-action: manipulation;
 }
 
-.quick-score:active,
 .keypad-key:active {
   background: rgb(var(--c-slate-200));
   transform: scale(0.96);
@@ -427,8 +415,8 @@ textarea {
   .play-remaining { font-size: clamp(2.75rem, 18svh, 4.5rem); }
 }
 
-/* A small phone has no room for four rows of full-height keys, above all when its font wraps the checkout hint. */
-@media (orientation: portrait) and (max-height: 650px), (orientation: landscape) and (max-height: 350px) {
+/* A small phone on its side has no room for four rows of full-height keys. */
+@media (orientation: landscape) and (max-height: 350px) {
   .play-keys {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(44px, 1fr));
@@ -500,12 +488,6 @@ textarea {
 
 .oche-entry {
   font-size: 2.75rem;
-}
-
-.oche-quick {
-  font-size: 1.05rem;
-  padding-top: 10px;
-  padding-bottom: 10px;
 }
 
 .oche-key {

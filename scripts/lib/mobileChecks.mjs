@@ -19,8 +19,7 @@ export const mobileProblems = () => {
     if (element.tagName === 'A' && element.closest('li, p')) continue;
     const target = ['checkbox', 'radio'].includes(element.type) ? element.closest('label') ?? element : element;
     const box = target.getBoundingClientRect();
-    // Six quick scores share a row, so they are 41px wide on the narrowest phones.
-    if (box.height < 43.5 || box.width < (element.classList.contains('quick-score') ? 40 : 43.5)) found.add(`"${name(element)}" is ${Math.round(box.width)}x${Math.round(box.height)}px`);
+    if (box.height < 43.5 || box.width < 43.5) found.add(`"${name(element)}" is ${Math.round(box.width)}x${Math.round(box.height)}px`);
     if (element.matches('select, textarea, input:not([type=checkbox], [type=radio])') && parseFloat(getComputedStyle(element).fontSize) < 16)
       found.add(`"${name(element)}" field text is under 16px`);
   }

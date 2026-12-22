@@ -347,19 +347,6 @@ export default function ScoringPage() {
               <span className={`score-remaining text-slate-900 ${ocheView ? "oche-entry" : "text-4xl"}`}>{inputScore || "0"}</span>
             </div>
 
-            <div className="grid grid-cols-6 gap-1.5">
-              {[26, 45, 60, 85, 100, 140].map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  className={`quick-score ${ocheView ? "oche-quick" : ""}`}
-                  onClick={() => addScore(q)}
-                  disabled={inputLocked}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
 
             <ScoreKeypad
               keyClass={keyClass}
