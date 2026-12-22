@@ -19,7 +19,7 @@ export function FormPills({ form, max = 5 }: Props) {
       {shown.map((r, i) => (
         <span
           key={i}
-          className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${STYLES[r]} ${
+          className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${STYLES[r]} ${
             i === shown.length - 1 ? "scale-110" : "opacity-80"
           }`}
         >

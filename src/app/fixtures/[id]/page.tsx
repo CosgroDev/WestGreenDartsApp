@@ -8,6 +8,8 @@ import { getPlayers } from "@/data/players";
 import { getGamesForFixture, type Game } from "@/data/games";
 import { getSeasonOpposition } from "@/data/stats";
 import { DIFFICULTY_LABEL, DIFFICULTY_TONE, fieldAverage, gameDifficulty, signed, type Difficulty } from "@/lib/opposition";
+import { fixtureResult } from "@/lib/fixtureResult";
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { deleteMatchAction } from "./actions";
 import { CreateGameForm } from "./CreateGameClient";
 import { TeamAiReview } from "./TeamAiReview";
@@ -141,13 +143,17 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
   const westLegsTotal = grouped.reduce((sum, g) => sum + g.westWins, 0);
   const oppLegsTotal = grouped.reduce((sum, g) => sum + g.oppWins, 0);
   const legDiff = westLegsTotal - oppLegsTotal;
-  const resultLabel =
-    westLegsTotal > oppLegsTotal
-      ? "West Green win"
-      : oppLegsTotal > westLegsTotal
-      ? `${fixture.opponent} win`
-      : "Draw";
-  const resultTone = westLegsTotal > oppLegsTotal ? "emerald" : oppLegsTotal > westLegsTotal ? "red" : "amber";
+  const settled = grouped.filter((g) => g.status !== "in_progress");
+  const inProgress = grouped.length - settled.length;
+  const result = fixtureResult(grouped);
+  const resultLabel = {
+    scheduled: "Not started",
+    in_progress: "In progress",
+    win: "Won",
+    loss: "Lost",
+    draw: "Drawn"
+  }[result];
+  const resultTone = result === "win" ? "emerald" : result === "loss" ? "red" : "amber";
 
   const leastDartsOverall = games.reduce<number | null>((min, g) => {
     if (g.darts_thrown == null) return min;
@@ -174,7 +180,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
         <div className="flex items-center gap-3">
           <Link
             href="/fixtures"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
             aria-label="Back to fixtures"
             title="Back to fixtures"
           >
@@ -188,63 +194,195 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
           {fixture.home ? "Home vs" : "Away @"} {fixture.opponent}
         </h1>
         {fixture.venue && <p className="text-sm text-slate-700 mt-1">{fixture.venue}</p>}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 text-center">
           <div
-            className={`rounded-lg border px-4 py-3 shadow-sm ${
+            className={`flex flex-col justify-center rounded-lg border px-2 py-2 ${
               resultTone === "emerald"
-                ? "border-emerald-200 bg-emerald-50"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                 : resultTone === "red"
-                ? "border-red-200 bg-red-50"
-                : "border-amber-200 bg-amber-50"
+                ? "border-red-200 bg-red-50 text-red-800"
+                : "border-amber-200 bg-amber-50 text-amber-800"
             }`}
           >
-            <p
-              className={`text-xs uppercase tracking-wide ${
-                resultTone === "emerald"
-                  ? "text-emerald-700"
-                  : resultTone === "red"
-                  ? "text-red-700"
-                  : "text-amber-700"
-              }`}
-            >
-              Result
-            </p>
-            <p
-              className={`text-xl font-semibold mt-1 ${
-                resultTone === "emerald"
-                  ? "text-emerald-900"
-                  : resultTone === "red"
-                  ? "text-red-900"
-                  : "text-amber-900"
-              }`}
-            >
-              {resultLabel}
-            </p>
+            <p className="text-xs">Result</p>
+            <p className="font-bold leading-tight">{resultLabel}</p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <p className="text-xs uppercase tracking-wide text-slate-500">Legs</p>
-            <p className="text-xl font-semibold text-slate-900 mt-1">
-              {westLegsTotal} - {oppLegsTotal}
-            </p>
-            <p className="text-xs text-slate-500">Total legs across all games</p>
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2">
+            <p className="text-xs text-slate-600">Legs</p>
+            <p className="text-xl font-bold tabular-nums text-slate-900">{westLegsTotal} - {oppLegsTotal}</p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <p className="text-xs uppercase tracking-wide text-slate-500">+/− Legs</p>
-            <p
-              className={`text-xl font-semibold mt-1 ${
-                legDiff > 0 ? "text-emerald-700" : legDiff < 0 ? "text-red-700" : "text-slate-900"
-              }`}
-            >
-              {legDiff >= 0 ? "+" : ""}
-              {legDiff}
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2">
+            <p className="text-xs text-slate-600">Legs +/−</p>
+            <p className={`text-xl font-bold tabular-nums ${legDiff > 0 ? "text-emerald-700" : legDiff < 0 ? "text-red-700" : "text-slate-900"}`}>
+              {legDiff > 0 ? "+" : ""}{legDiff}
             </p>
-            <p className="text-xs text-slate-500">Difference (West Green - {fixture.opponent})</p>
           </div>
         </div>
       </header>
 
+      {inProgress > 0 && (
+        <section className="card !border-accent-300">
+          <h2 className="mb-3 text-lg font-semibold">{inProgress === 1 ? "Game in progress" : "Games in progress"}</h2>
+          <div className="flex flex-col gap-2">
+            {grouped
+              .filter((g) => g.status === "in_progress")
+              .map((match, idx) => (
+                <div
+                  key={match.matchKey}
+                  className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2"
+                >
+                  <div className="flex flex-col">
+                    <span className="text-sm text-slate-600">Game {idx + 1}</span>
+                    <span className="font-semibold">
+                      {match.westPlayerName} vs {match.opponentPlayer}
+                    </span>
+                    {match.leastDarts != null && (
+                      <span className="text-xs text-slate-500">Least darts: {match.leastDarts}</span>
+                    )}
+                    <div className="flex items-center gap-3 mt-2">
+                      {match.latestGameId && (
+                        <Link
+                          href={`/scoring?game=${match.latestGameId}&fixture=${fixture.id}&home=${fixture.home ? "1" : "0"}`}
+                          className="btn-primary"
+                        >
+                          🎯 Score now
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex gap-2 items-start">
+                    <form action={deleteMatchAction}>
+                      <input type="hidden" name="fixtureId" value={fixture.id} />
+                      <input type="hidden" name="matchId" value={match.matchId ?? ""} />
+                      <input type="hidden" name="opponent" value={match.opponentPlayer} />
+                      <input
+                        type="hidden"
+                        name="westId"
+                        value={match.games[0]?.west_green_player_id ?? ""}
+                      />
+                      <ConfirmSubmit
+                        label="Delete game"
+                        title={`Delete ${match.westPlayerName} vs ${match.opponentPlayer}?`}
+                        detail="The game and every score in it will be removed from the fixture and the season stats."
+                        confirmLabel="Delete game"
+                        className="rounded-full border border-slate-300 w-11 h-11 flex items-center justify-center text-slate-500 hover:border-red-200 hover:text-red-600"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                      </ConfirmSubmit>
+                    </form>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
+
+      {!disableCreate && (
+        <section className="card">
+          <h2 className="mb-3 text-lg font-semibold">Add game {grouped.length + 1} of {maxGames}</h2>
+          <CreateGameForm fixtureId={fixture.id} disable={false} players={players} />
+        </section>
+      )}
+
+      {settled.length > 0 && (
+        <section className="card">
+          <h2 className="mb-3 text-lg font-semibold">Completed games ({settled.length})</h2>
+          <div className="flex flex-col gap-2">
+            {settled.map((match, idx) => (
+                <div
+                  key={match.matchKey + "-done"}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-accent-200 transition"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-slate-500">Game {idx + 1}</span>
+                      <span className="text-base font-semibold">
+                        {match.westPlayerName} vs {match.opponentPlayer}
+                      </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                      {match.latestGameId && (
+                        <Link
+                          href={`/matches/${match.latestGameId}`}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:border-accent-200 hover:text-accent-700"
+                          title="Match summary & insights"
+                          aria-label="Match summary and insights"
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21l-4.35-4.35" />
+                          </svg>
+                        </Link>
+                      )}
+                      <form action={deleteMatchAction}>
+                        <input type="hidden" name="fixtureId" value={fixture.id} />
+                        <input type="hidden" name="matchId" value={match.matchId ?? ""} />
+                        <input type="hidden" name="opponent" value={match.opponentPlayer} />
+                        <input
+                          type="hidden"
+                          name="westId"
+                          value={match.games[0]?.west_green_player_id ?? ""}
+                        />
+                        <ConfirmSubmit
+                          label="Delete game"
+                          title={`Delete ${match.westPlayerName} vs ${match.opponentPlayer}?`}
+                          detail="The game and every score in it will be removed from the fixture and the season stats."
+                          confirmLabel="Delete game"
+                          className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:border-red-200 hover:text-red-600"
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                          </svg>
+                        </ConfirmSubmit>
+                      </form>
+                    </div>
+                  </div>
+                <div className="mt-2 flex items-center gap-2">
+                        <span
+                          className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                            match.westWins > match.oppWins
+                              ? "bg-emerald-100 text-emerald-800"
+                              : match.westWins < match.oppWins
+                              ? "bg-red-100 text-red-800"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {match.westWins > match.oppWins ? "W" : match.westWins < match.oppWins ? "L" : "D"}
+                        </span>
+                        <span className="text-sm text-slate-700">
+                          {match.resultLabel} ({match.westWins}-{match.oppWins})
+                        </span>
+                        {match.difficulty && (
+                          <span className={`chip border ${DIFFICULTY_TONE[match.difficulty]}`}>
+                            {DIFFICULTY_LABEL[match.difficulty]}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-x-3 text-xs text-slate-600">
+                        {match.leastDarts != null && <span>Least darts: {match.leastDarts}</span>}
+                        <span>
+                          High checkout: {match.highFinish != null && match.highFinish > 0 ? match.highFinish : "—"}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-x-3 text-xs text-slate-600">
+                        <span>3DA: {match.threeDA != null ? match.threeDA.toFixed(1) : "—"}</span>
+                        <span>Opp 3DA: {match.oppThreeDA != null ? match.oppThreeDA.toFixed(1) : "—"}</span>
+                        <span>First9: {match.firstNine != null ? match.firstNine.toFixed(1) : "—"}</span>
+                        <span>26s: {match.twentySix}</span>
+                      </div>
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
+
+      {settled.length > 0 && (
       <section className="card">
-        <h3 className="text-lg font-semibold mb-3">Fixture summary</h3>
+        <h2 className="text-lg font-semibold mb-3">Fixture summary</h2>
         {oppositionAvg !== null && teamAvg !== null && (
           <div className="mb-3 rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <div className="flex items-center justify-between gap-2">
@@ -266,7 +404,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
             </p>
           </div>
         )}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <p className="text-xs uppercase tracking-wide text-slate-500">Games played</p>
             <p className="text-xl font-semibold text-slate-900 mt-1">
@@ -279,10 +417,10 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
           <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <p className="text-xs uppercase tracking-wide text-slate-500">W / D / L</p>
             <p className="text-xl font-semibold text-slate-900 mt-1">
-              {grouped.filter((g) => g.westWins > g.oppWins).length} / {grouped.filter((g) => g.westWins === g.oppWins).length} / {grouped.filter((g) => g.westWins < g.oppWins).length}
+              {settled.filter((g) => g.westWins > g.oppWins).length} / {settled.filter((g) => g.westWins === g.oppWins).length} / {settled.filter((g) => g.westWins < g.oppWins).length}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm sm:col-span-1">
+          <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm col-span-2 sm:col-span-1">
             <p className="text-xs uppercase tracking-wide text-slate-500">Finishes</p>
             <p className="text-sm text-slate-700 mt-1">
               Least darts: <strong>{leastDartsOverall ?? "—"}</strong>
@@ -296,190 +434,10 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
           </div>
         </div>
       </section>
-
-      <section className="card">
-        <h3 className="text-lg font-semibold mb-3">
-          Create game {grouped.length}/{maxGames}
-        </h3>
-        {disableCreate && (
-          <p className="text-sm text-red-600 mb-2">Maximum of 6 games per fixture reached.</p>
-        )}
-        <CreateGameForm fixtureId={fixture.id} disable={disableCreate} players={players} />
-      </section>
-
-      <section className="card">
-        <h2 className="text-lg font-semibold mb-2">Games</h2>
-        {!grouped.length ? (
-          <div className="border border-dashed border-slate-200 rounded-md p-3 text-sm text-slate-600">
-            No games yet. Create one below.
-          </div>
-        ) : (
-          <>
-            <div className="flex flex-col gap-2 mb-4">
-              {grouped.filter((g) => g.status === "in_progress").length === 0 ? (
-                <p className="text-sm text-slate-600">All games completed.</p>
-              ) : (
-                grouped
-                  .filter((g) => g.status === "in_progress")
-                  .map((match, idx) => (
-                    <div
-                      key={match.matchKey}
-                      className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2"
-                    >
-                      <div className="flex flex-col">
-                        <span className="text-sm text-slate-600">Game {idx + 1}</span>
-                        <span className="font-semibold">
-                          {match.westPlayerName} vs {match.opponentPlayer}
-                        </span>
-                        <span className="text-sm text-slate-600">Result: In progress</span>
-                        {match.leastDarts != null && (
-                          <span className="text-xs text-slate-500">Least darts: {match.leastDarts}</span>
-                        )}
-                        <span className="text-xs text-slate-500">High checkout: —</span>
-                        <div className="flex items-center gap-3 mt-2">
-                          {match.latestGameId && (
-                            <Link
-                              href={`/scoring?game=${match.latestGameId}&fixture=${fixture.id}&home=${fixture.home ? "1" : "0"}`}
-                              className="btn-primary px-4 py-2 text-sm"
-                            >
-                              🎯 Score now
-                            </Link>
-                          )}
-                          {match.latestGameId && (
-                            <Link
-                              href={`/scoring?game=${match.latestGameId}&fixture=${fixture.id}&home=${fixture.home ? "1" : "0"}#summary`}
-                              className="text-sm text-slate-600 underline"
-                            >
-                              Summary
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex gap-2 items-start">
-                        <form action={deleteMatchAction}>
-                          <input type="hidden" name="fixtureId" value={fixture.id} />
-                          <input type="hidden" name="matchId" value={match.matchId ?? ""} />
-                          <input type="hidden" name="opponent" value={match.opponentPlayer} />
-                          <input
-                            type="hidden"
-                            name="westId"
-                            value={match.games[0]?.west_green_player_id ?? ""}
-                          />
-                          <button
-                            title="Delete game"
-                            aria-label="Delete game"
-                            className="rounded-full border border-slate-300 w-9 h-9 flex items-center justify-center text-slate-500 hover:border-red-200 hover:text-red-600"
-                          >
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M18 6L6 18M6 6l12 12" />
-                            </svg>
-                          </button>
-                        </form>
-                      </div>
-                    </div>
-                  ))
-              )}
-            </div>
-
-            <details className="rounded-md border border-slate-200 bg-slate-50 p-3">
-              <summary className="cursor-pointer text-sm font-semibold text-slate-700">
-                Show completed games ({grouped.filter((g) => g.status !== "in_progress").length})
-              </summary>
-              <div className="flex flex-col gap-2 mt-2">
-                {grouped
-                  .filter((g) => g.status !== "in_progress")
-                  .map((match, idx) => (
-                    <div
-                      key={match.matchKey + "-done"}
-                      className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-emerald-200 transition"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex flex-col gap-1">
-                          <span className="text-xs text-slate-500">Game {idx + 1}</span>
-                          <span className="text-base font-semibold">
-                            {match.westPlayerName} vs {match.opponentPlayer}
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                                match.westWins > match.oppWins
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : match.westWins < match.oppWins
-                                  ? "bg-red-100 text-red-800"
-                                  : "bg-amber-100 text-amber-800"
-                              }`}
-                            >
-                              {match.westWins > match.oppWins ? "W" : match.westWins < match.oppWins ? "L" : "D"}
-                            </span>
-                            <span className="text-sm text-slate-700">
-                              {match.resultLabel} ({match.westWins}-{match.oppWins})
-                            </span>
-                            {match.difficulty && (
-                              <span className={`chip border ${DIFFICULTY_TONE[match.difficulty]}`}>
-                                {DIFFICULTY_LABEL[match.difficulty]}
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs text-slate-600 space-x-3 mt-1">
-                            {match.leastDarts != null && <span>Least darts: {match.leastDarts}</span>}
-                            <span>
-                              High checkout: {match.highFinish != null && match.highFinish > 0 ? match.highFinish : "—"}
-                            </span>
-                          </div>
-                          <div className="text-xs text-slate-600 space-x-3">
-                            <span>3DA: {match.threeDA != null ? match.threeDA.toFixed(1) : "—"}</span>
-                            <span>Opp 3DA: {match.oppThreeDA != null ? match.oppThreeDA.toFixed(1) : "—"}</span>
-                            <span>First9: {match.firstNine != null ? match.firstNine.toFixed(1) : "—"}</span>
-                            <span>26s: {match.twentySix}</span>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          {match.latestGameId && (
-                            <Link
-                              href={`/matches/${match.latestGameId}`}
-                              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:border-emerald-200 hover:text-emerald-700"
-                              title="Match summary & insights"
-                              aria-label="Match summary and insights"
-                            >
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8" />
-                                <path d="M21 21l-4.35-4.35" />
-                              </svg>
-                            </Link>
-                          )}
-                          <form action={deleteMatchAction}>
-                            <input type="hidden" name="fixtureId" value={fixture.id} />
-                            <input type="hidden" name="matchId" value={match.matchId ?? ""} />
-                            <input type="hidden" name="opponent" value={match.opponentPlayer} />
-                            <input
-                              type="hidden"
-                              name="westId"
-                              value={match.games[0]?.west_green_player_id ?? ""}
-                            />
-                            <button
-                              title="Delete game"
-                              aria-label="Delete game"
-                              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:border-red-200 hover:text-red-600"
-                            >
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M3 6h18" />
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                              </svg>
-                            </button>
-                          </form>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </details>
-          </>
-        )}
-      </section>
+      )}
 
       {allMatchesComplete && (
-        <section className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgba(255, 212, 59, 0.08)" }}>
+        <section className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgb(var(--c-amber-700) / 0.08)" }}>
           <h2 className="text-lg font-semibold mb-2">✨ AI team performance review</h2>
           <TeamAiReview
             fixtureId={fixture.id}
@@ -487,7 +445,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
             initialReview={fixture.aiTeamReview}
           />
           {fixture.aiTeamReviewAt && (
-            <p className="mt-3 text-[11px] text-slate-400">
+            <p className="mt-3 text-xs text-slate-400">
               Saved {new Date(fixture.aiTeamReviewAt).toLocaleDateString()}
             </p>
           )}

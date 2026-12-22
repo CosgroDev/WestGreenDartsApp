@@ -90,9 +90,9 @@ function Scoreboard({ match, reconnecting }: { match: LiveMatch; reconnecting: b
   const thrower = match.throwing === "west" ? match.west : match.throwing === "opponent" ? match.opponent : null;
   const scoringHref = `/scoring?game=${match.gameId}&fixture=${match.fixtureId}&home=${match.home ? "1" : "0"}`;
   return (
-    <section className="card !border-emerald-300" aria-label={`Match: ${match.west.name} vs ${match.opponent.name}`}>
+    <section className="card !border-accent-300" aria-label={`Match: ${match.west.name} vs ${match.opponent.name}`}>
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-emerald-800">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-accent-800">
           {live && <span className="live-dot" aria-hidden="true" />}
           {statusLabel(match)}
         </p>
@@ -104,7 +104,7 @@ function Scoreboard({ match, reconnecting }: { match: LiveMatch; reconnecting: b
       {match.state === "finished" && <h2 className="mt-1 text-lg font-bold">{resultLine(match)}</h2>}
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <SidePanel side={match.west} throwing={match.throwing === "west"} tone="text-emerald-700" />
+        <SidePanel side={match.west} throwing={match.throwing === "west"} tone="text-accent-700" />
         <SidePanel side={match.opponent} throwing={match.throwing === "opponent"} tone="text-slate-800" />
       </div>
 
@@ -141,7 +141,7 @@ function SidePanel({ side, throwing, tone }: { side: LiveSide; throwing: boolean
       <div className="mt-2 flex items-center justify-center gap-1.5" aria-label={`${side.legs} legs won`}>
         {[0, 1].map((i) => <span key={i} className={`leg-dot ${i < side.legs ? "won" : ""}`} />)}
       </div>
-      <p className={`mt-1 text-[10px] font-bold uppercase tracking-widest ${throwing ? "text-emerald-700" : "text-transparent"}`}>
+      <p className={`mt-1 text-xs font-bold uppercase tracking-widest ${throwing ? "text-accent-700" : "text-transparent"}`}>
         ● Throwing
       </p>
       <p className="mt-1 text-xs text-slate-500 tabular-nums">

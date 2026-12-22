@@ -128,7 +128,7 @@ try {
  const local=await browser.newContext({viewport:{width:390,height:844}});
  await local.addCookies([{name:"wgd_session",value:cookie,domain:"localhost",path:"/"}]);
  const dashboard=await local.newPage();
- await dashboard.goto("http://localhost:3100/dashboard",{waitUntil:"networkidle"});
+ await dashboard.goto("http://localhost:3100/dashboard?tab=league",{waitUntil:"networkidle"});
  const panel=dashboard.locator('section[aria-labelledby="league-snapshot-title"]');
  await panel.locator("tbody tr").first().waitFor();
  const panelRows=await panel.locator("tbody tr").evaluateAll(rows=>rows.map(row=>{

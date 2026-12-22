@@ -43,21 +43,23 @@ try{
  page.on('response',r=>{if(r.url().includes('/_next/static/')&&r.url().endsWith('.js'))scripts.push(r.text().catch(()=>''));});
  await page.goto('http://127.0.0.1:3100/dashboard');
  await page.waitForLoadState('networkidle');
- await page.getByRole('link',{name:'Resume scoring',exact:true}).waitFor();
+ await page.getByRole('link',{name:'Score this match',exact:true}).waitFor();
  assert.ok(!(await Promise.all(scripts)).some(s=>s.includes('recharts-wrapper')),'Chart library loaded before expansion');
  assert.ok(!(await page.locator('meta[name=viewport]').getAttribute('content')).includes('maximum-scale=1'));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Dashboard overflows mobile screen');
+ await page.getByRole('tab',{name:'Players',exact:true}).click();
  const ranking=page.getByLabel('Rank by');
  assert.equal(await ranking.inputValue(),'performance');
  await page.getByText('How the performance score is calculated',{exact:true}).click();
  await ranking.selectOption('wins');assert.equal(await ranking.inputValue(),'wins');
  await ranking.selectOption('performance');
  console.log('PERFORMANCE_LEADERBOARD_PASS: explanation and win-rate switch');
+ await page.getByRole('tab',{name:'Team',exact:true}).click();
  await page.getByText('Performance charts',{exact:true}).click();
  await page.locator('.recharts-wrapper').first().waitFor();
  await page.screenshot({path:'performance-verification/dashboard-mobile.png',fullPage:true});
  console.log('MOBILE_DASHBOARD_PASS: resume link, deferred charts, zoom and width');
- await page.getByRole('link',{name:'Resume scoring',exact:true}).click();
+ await page.getByRole('link',{name:'Score this match',exact:true}).click();
  const enter=page.getByRole('button',{name:'Enter score',exact:true});
  await enter.waitFor();await page.waitForFunction(()=>!document.querySelector('button[aria-label="Enter score"]')?.disabled);
  const digits=async(value)=>{for(const digit of String(value))await page.locator('.keypad-key').filter({hasText:new RegExp('^'+digit+'$')}).click();};
@@ -88,8 +90,8 @@ try{
  await page.screenshot({path:'performance-verification/scoring-mobile.png',fullPage:true});
  console.log('STALE_REVISION_RELOAD_PASS: another-device edit, retained entry, no accidental submission');
  await page.goto('http://127.0.0.1:3100/practice/scoring?session='+practice+'&game='+practiceGame);
- const practiceEnter=page.getByRole('button',{name:'Enter',exact:true});
- await practiceEnter.waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Enter'&&!b.disabled));
+ const practiceEnter=page.getByRole('button',{name:'Enter score',exact:true});
+ await practiceEnter.waitFor();await page.waitForFunction(()=>!document.querySelector('button[aria-label="Enter score"]')?.disabled);
  for(const digit of ['4','0'])await page.getByRole('button',{name:digit,exact:true}).click();
  await practiceEnter.click();await page.getByRole('button',{name:'1 dart',exact:true}).click();
  await page.getByRole('button',{name:'Undo checkout',exact:true}).waitFor();
@@ -113,6 +115,13 @@ try{
  const ready121=async()=>{await page.waitForFunction(()=>{const input=document.getElementById('visit-score');return input&&!input.disabled;});};
  const read121=async(id)=>(await db.query('select * from game_121_sessions where id=$1',[id])).rows[0];
  const assert121Fits=async(label)=>{
+  await check121Fits(label);
+  // Phones use their own fonts; the layout must also hold in a wider one.
+  const wide=await page.addStyleTag({content:"*{font-family:'DejaVu Sans',Verdana,sans-serif!important}"});
+  await check121Fits(label+' in a wide font');
+  await wide.evaluate(style=>style.remove());
+ };
+ const check121Fits=async(label)=>{
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const failures=await page.evaluate(()=>{
    const issues=[],vv=window.visualViewport;

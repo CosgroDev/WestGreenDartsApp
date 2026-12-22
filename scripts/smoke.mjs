@@ -6,6 +6,7 @@ import { createDatabase, startStack, watchPage, hashPin } from './lib/localStack
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { contrastProblems, mobileProblems, scorerProblems, useWideFont } from './lib/mobileChecks.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
 
 const db = await createDatabase();
@@ -15,6 +16,9 @@ await db.query('insert into players(id,team_id,name) values($1,$2,$3)', [player,
 await db.query('insert into seasons(id,team_id,name,is_current) values($1,$2,$3,true)', [season, team, '26/27']);
 await db.query('insert into fixtures(id,team_id,season_id,starts_at,home,opponent) values($1,$2,$3,$4,true,$5)', [fixture, team, season, '2026-09-28T20:00:00Z', 'Smoke Visitors']);
 await db.query('insert into games(id,team_id,fixture_id,match_id,west_green_player_id,opponent_player,west_green_starts) values($1,$2,$3,$4,$5,$6,true)', [game, team, fixture, match, player, 'Visitor One']);
+
+const spare = randomUUID();
+await db.query('insert into fixtures(id,team_id,season_id,starts_at,home,opponent) values($1,$2,$3,$4,true,$5)', [spare, team, season, '2027-03-01T20:00:00Z', 'Spare Visitors']);
 
 mkdirSync('smoke-verification', { recursive: true });
 const stack = await startStack({ db, team, pinHash: hashPin('4826') });
@@ -27,6 +31,7 @@ const until = async (what, check, timeout = 15000) => {
     await new Promise(r => setTimeout(r, 100));
   }
 };
+const PHONES = [[320, 568], [360, 640], [390, 664], [390, 844], [568, 320], [667, 300], [844, 390]];
 const one = async (sql, params) => (await db.query(sql, params)).rows[0];
 let browser, page;
 try {
@@ -143,13 +148,69 @@ try {
   await page.getByText('Back online.').waitFor();
   console.log('SMOKE_OFFLINE_NOTICE_PASS');
 
+  // 5e. Every scoring control is on screen without scrolling, on small and large
+  //     phones, upright and sideways, with the checkout hint showing.
+  const westVisit = page.getByRole('button', { name: /^Smoke Player/ });
+  for (const score of [180, 80]) {
+    const before = Number(await revision(legTwo));
+    await until('keypad ready', async () => await enter.isVisible() && !(await enter.isDisabled()));
+    await westVisit.click();
+    await type(score); await enter.click();
+    await until('visit to save', async () => Number(await revision(legTwo)) === before + 1);
+  }
+  await page.getByText(/^141 out:/).waitFor();
+  const startUrl = page.url();
+  for (const [width, height] of PHONES) {
+    await page.setViewportSize({ width, height });
+    await page.goto(startUrl);
+    await until('keypad ready', async () => await enter.isVisible() && !(await enter.isDisabled()));
+    assert.deepEqual(await page.evaluate(scorerProblems), [], `Scoring screen at ${width}x${height}`);
+    await page.evaluate(useWideFont);
+    assert.deepEqual(await page.evaluate(scorerProblems), [], `Scoring screen at ${width}x${height} in a wide font`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  console.log('SMOKE_SCORER_FIT_PASS: every scoring control is visible and at least 44px tall at seven phone sizes');
+
+  // 5f. Deleting asks first.
+  await page.goto(url('/fixtures'));
+  const fixtureExists = async () => Boolean(await one('select 1 from fixtures where id=$1', [spare]));
+  const remove = page.getByRole('button', { name: 'Delete fixture', exact: true });
+  await remove.first().click();
+  const sheet = page.getByRole('dialog', { name: 'Delete the fixture against Spare Visitors?' });
+  await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await sheet.waitFor({ state: 'hidden' });
+  assert.ok(await fixtureExists(), 'Cancel deleted the fixture');
+  await remove.first().click();
+  await sheet.getByRole('button', { name: 'Delete fixture', exact: true }).click();
+  await until('fixture to be deleted', async () => !(await fixtureExists()));
+  console.log('SMOKE_CONFIRM_DELETE_PASS');
+
+  // 5g. A colour scheme applies at once, survives a reload and stays on this phone.
+  const background = p => p.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  await page.goto(url('/settings'));
+  await page.getByText('Daylight', { exact: true }).click();
+  await until('the scheme to apply', async () => await background(page) === 'rgb(233, 238, 244)');
+  await until('the scheme to be stored', async () => (await context.cookies()).some(c => c.name === 'wgd_theme' && c.value === 'daylight'));
+  await page.goto(url('/fixtures'));
+  assert.equal(await background(page), 'rgb(233, 238, 244)', 'The scheme was lost on the next page');
+  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#e9eef4');
+  const otherPhone = await browser.newContext();
+  const otherPage = await otherPhone.newPage();
+  await otherPage.goto(url('/pin'));
+  assert.equal(await background(otherPage), 'rgb(7, 13, 24)', 'The scheme leaked to another phone');
+  await otherPhone.close();
+  await page.goto(url('/settings'));
+  await page.getByText('Match Night', { exact: true }).click();
+  await until('the scheme to be stored', async () => (await context.cookies()).some(c => c.name === 'wgd_theme' && c.value === 'match-night'));
+  console.log('SMOKE_THEME_PASS');
+
   // 6. The dashboard reflects the leg that was just played.
   //    Season statistics are cached: the completed leg must have dropped the
   //    cache, and a second load must be served from it.
   // The live scoreboard reads the visits of the leg in progress; only statistics reads count here.
   const eventReads = () => stack.trace.filter(t => t.table === 'scoring_events' && !decodeURIComponent(t.query).includes('game_id=in.(' + legTwo + ')')).length;
   let before = eventReads();
-  await page.goto(url('/dashboard'));
+  await page.goto(url('/dashboard?tab=players'));
   await page.getByText('Smoke Player').first().waitFor();
   assert.ok(eventReads() > before, 'The dashboard served statistics from before the leg was played');
   const bodyText = await page.locator('body').innerText();
@@ -165,6 +226,91 @@ try {
   assert.equal(exported.status, 200);
   assert.equal(exported.rows.length, 5);
   console.log('SMOKE_DASHBOARD_PASS: fresh result after scoring, cached repeat load, export returns the five visits');
+
+  // 6b. Every page meets the mobile rules on a small and a large phone, and stays readable in every scheme.
+  const drill = {};
+  for (const table of ['practice_sessions', 'game_121_sessions', 'checkout_practice_sessions', 'doubles_practice_sessions']) drill[table] = randomUUID();
+  await db.query('insert into practice_sessions(id,team_id,player_a_id,legs_to_play,start_score) values($1,$2,$3,3,170)', [drill.practice_sessions, team, player]);
+  await db.query('insert into practice_games(id,session_id,leg_index) values($1,$2,1)', [randomUUID(), drill.practice_sessions]);
+  await db.query('insert into game_121_sessions(id,team_id,player_id) values($1,$2,$3)', [drill.game_121_sessions, team, player]);
+  await db.query('insert into checkout_practice_sessions(id,team_id,player_id,current_target) values($1,$2,$3,81)', [drill.checkout_practice_sessions, team, player]);
+  await db.query('insert into doubles_practice_sessions(id,team_id) values($1,$2)', [drill.doubles_practice_sessions, team]);
+  await db.query('insert into doubles_practice_players(session_id,player_id,throw_order) values($1,$2,0)', [drill.doubles_practice_sessions, player]);
+  const practiceUrl = '/practice/scoring?session=' + drill.practice_sessions;
+  const pages = ['/dashboard', '/dashboard?tab=players', '/dashboard?tab=team', '/dashboard?tab=league', '/fixtures', '/fixtures/' + fixture, '/fixtures/' + spare,
+    '/matches/' + game, '/players', '/players/' + player, '/practice', '/practice/121', '/practice/doubles', '/practice/checkout', '/pub-games/killer', '/seasons',
+    '/settings', '/league-insights', practiceUrl, '/practice/121/scoring?session=' + drill.game_121_sessions,
+    '/practice/checkout/scoring?session=' + drill.checkout_practice_sessions, '/practice/doubles/scoring?session=' + drill.doubles_practice_sessions];
+  // A scheme is one style block, so each page is loaded once and shown in every scheme in turn.
+  const schemes = {};
+  for (const theme of ['match-night', 'oche-black', 'classic-board', 'royal-gold', 'ocean', 'daylight']) {
+    await context.addCookies([{ name: 'wgd_theme', value: theme, url: stack.baseUrl }]);
+    await page.goto(url('/settings'));
+    schemes[theme] = await page.locator('#wgd-theme').textContent();
+  }
+  await context.clearCookies({ name: 'wgd_theme' });
+  assert.equal(new Set(Object.values(schemes)).size, 6, 'Each scheme has its own colours');
+  const problems = [];
+  const queue = [[320, 568], [390, 844]].flatMap(size => pages.map(path => [size, path]));
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    const phone = await browser.newContext({ isMobile: true, hasTouch: true });
+    await phone.addCookies(await context.cookies());
+    const tab = await phone.newPage();
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const [[width, height], path] = next, report = problem => problems.push(`${path} at ${width}px: ${problem}`);
+      await tab.setViewportSize({ width, height });
+      const response = await tab.goto(url(path));
+      if (!response.ok()) report('HTTP ' + response.status());
+      await tab.waitForLoadState('networkidle');
+      // Closed sections count too. Transitions would blend one scheme's colours into the next.
+      await tab.evaluate(() => {
+        document.querySelectorAll('details').forEach(section => { section.open = true; });
+        document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{transition:none!important;animation:none!important}' }));
+      });
+      (await tab.evaluate(mobileProblems)).forEach(report);
+      await tab.evaluate(useWideFont);
+      (await tab.evaluate(mobileProblems)).forEach(problem => report('in a wide font, ' + problem));
+      if (width !== 390) continue;
+      for (const [theme, css] of Object.entries(schemes)) {
+        await tab.evaluate(text => { document.getElementById('wgd-theme').textContent = text; }, css);
+        (await tab.evaluate(contrastProblems)).forEach(problem => report(`[${theme}] ${problem}`));
+      }
+    }
+    await phone.close();
+  }));
+  assert.deepEqual(problems, [], 'Mobile rules');
+  console.log(`SMOKE_MOBILE_PASS: ${pages.length} pages fit, with readable text and 44px controls, in every colour scheme`);
+
+  // 6c. The practice scorer fits the screen like the league scorer, checkout hint included.
+  for (const [width, height] of PHONES) {
+    await page.setViewportSize({ width, height });
+    await page.goto(url(practiceUrl));
+    await until('practice keypad ready', async () => await enter.isVisible() && !(await enter.isDisabled()));
+    await page.getByText(/^170 out:/).waitFor();
+    assert.deepEqual(await page.evaluate(scorerProblems), [], `Practice screen at ${width}x${height}`);
+    await page.evaluate(useWideFont);
+    assert.deepEqual(await page.evaluate(scorerProblems), [], `Practice screen at ${width}x${height} in a wide font`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  console.log('SMOKE_PRACTICE_FIT_PASS');
+
+  // 6d. Dashboard tabs survive a reload, and adding a player works from its closed panel.
+  await page.goto(url('/dashboard'));
+  await page.getByRole('tab', { name: 'Players', exact: true }).click();
+  await page.reload();
+  await page.getByRole('heading', { name: 'Leaderboard', exact: true }).waitFor();
+  await page.getByRole('tab', { name: 'Overview', exact: true }).click();
+  await page.getByRole('heading', { name: 'Team snapshot', exact: true }).waitFor();
+  assert.equal(await page.getByRole('tabpanel').count(), 1, 'Only the open tab is on screen');
+  assert.equal(await page.getByRole('heading', { name: 'Leaderboard', exact: true }).count(), 0, 'A tab that was left stays on screen');
+  await page.goto(url('/players'));
+  await page.getByText('Add player', { exact: true }).click();
+  await page.getByLabel('Name', { exact: true }).fill('smoke player');
+  await page.getByRole('button', { name: 'Save player', exact: true }).click();
+  await page.waitForURL('**/players?error=duplicate');
+  await page.getByRole('main').getByRole('alert').waitFor();
+  await page.getByRole('button', { name: 'Save player', exact: true }).waitFor();
+  console.log('SMOKE_PAGES_PASS: dashboard tabs survive a reload, and a duplicate player is refused with the form still open');
 
   // 7. Locking the device ends the session.
   await page.goto(url('/settings'));

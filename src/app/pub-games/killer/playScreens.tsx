@@ -36,7 +36,7 @@ export function AttackScreen({
         <div className="grid grid-cols-2 gap-2 text-center text-sm">
           <div>
             <p className="text-slate-500 text-xs uppercase tracking-wide">Target</p>
-            <p className="text-3xl font-black text-emerald-700 leading-none mt-0.5">{game.current_segment}</p>
+            <p className="text-3xl font-black text-accent-700 leading-none mt-0.5">{game.current_segment}</p>
           </div>
           <div>
             <p className="text-slate-500 text-xs uppercase tracking-wide">Owner</p>
@@ -59,27 +59,27 @@ export function AttackScreen({
       </div>
 
       {/* Current player + darts */}
-      <div className="card bg-emerald-50 border-emerald-200 text-center">
-        <p className="text-xs text-emerald-600 uppercase tracking-wide font-semibold">Now throwing</p>
-        <p className="text-2xl font-black text-emerald-800 mt-0.5">{currentPlayer?.name}</p>
+      <div className="card bg-accent-50 border-accent-200 text-center">
+        <p className="text-xs text-accent-700 uppercase tracking-wide font-semibold">Now throwing</p>
+        <p className="text-2xl font-black text-accent-800 mt-0.5">{currentPlayer?.name}</p>
         <div className="mt-2">
           <DartIndicator thrown={game.darts_thrown_this_turn} total={3} />
         </div>
-        <p className="text-sm text-emerald-600 mt-1">{dartsLeft} dart{dartsLeft !== 1 ? "s" : ""} remaining</p>
+        <p className="text-sm text-accent-700 mt-1">{dartsLeft} dart{dartsLeft !== 1 ? "s" : ""} remaining</p>
       </div>
 
       {/* Action buttons */}
       <div className="flex flex-col gap-2">
         <button
           onClick={() => onUpdate(hitTarget(game))}
-          className="w-full rounded-xl bg-emerald-600 py-5 text-xl font-bold text-white hover:bg-emerald-700 active:scale-95 transition-transform"
+          className="w-full rounded-xl bg-accent-600 py-5 text-xl font-bold text-on-accent hover:bg-accent-hover active:scale-95 transition-transform"
         >
           HIT TARGET
         </button>
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => onUpdate(missDart(game))}
-            className="rounded-xl bg-red-500 py-4 text-lg font-bold text-white hover:bg-red-600 active:scale-95 transition-transform"
+            className="rounded-xl bg-red-fill py-4 text-lg font-bold text-white active:scale-95 transition-transform"
           >
             MISS
           </button>
@@ -177,13 +177,13 @@ export function FinalProofScreen({ game, onUpdate }: { game: KillerGame; onUpdat
       <div className="flex flex-col gap-2">
         <button
           onClick={() => onUpdate(finalProofHit(game))}
-          className="w-full rounded-xl bg-emerald-600 py-5 text-xl font-bold text-white hover:bg-emerald-700 active:scale-95 transition-transform"
+          className="w-full rounded-xl bg-accent-600 py-5 text-xl font-bold text-on-accent hover:bg-accent-hover active:scale-95 transition-transform"
         >
           HIT — WIN!
         </button>
         <button
           onClick={() => onUpdate(finalProofMiss(game))}
-          className="w-full rounded-xl bg-red-500 py-4 text-xl font-bold text-white hover:bg-red-600 active:scale-95 transition-transform"
+          className="w-full rounded-xl bg-red-fill py-4 text-xl font-bold text-white active:scale-95 transition-transform"
         >
           MISS
         </button>
@@ -200,12 +200,12 @@ export function GameOverScreen({ game, onUpdate }: { game: KillerGame; onUpdate:
     <div className="flex flex-col gap-4 items-center text-center">
       <div className="card w-full">
         <p className="text-4xl mb-2">🎯</p>
-        <h2 className="text-3xl font-black text-emerald-700">Winner!</h2>
+        <h2 className="text-3xl font-black text-accent-700">Winner!</h2>
         <p className="text-2xl font-bold mt-2">{winner?.name ?? "Unknown"}</p>
         <p className="text-slate-500 mt-1 text-sm">Proved <strong>{game.current_segment}</strong></p>
-        <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 py-4">
-          <p className="text-sm text-emerald-600 uppercase tracking-wide font-semibold">Pot won</p>
-          <p className="text-4xl font-black text-emerald-700 mt-1">£{totalPot}</p>
+        <div className="mt-4 rounded-xl bg-accent-50 border border-accent-200 py-4">
+          <p className="text-sm text-accent-700 uppercase tracking-wide font-semibold">Pot won</p>
+          <p className="text-4xl font-black text-accent-700 mt-1">£{totalPot}</p>
         </div>
       </div>
 
@@ -216,7 +216,7 @@ export function GameOverScreen({ game, onUpdate }: { game: KillerGame; onUpdate:
 
       <button
         onClick={() => onUpdate(resetGame(0))}
-        className="w-full rounded-xl bg-emerald-600 py-5 text-xl font-bold text-white hover:bg-emerald-700 active:scale-95 transition-transform"
+        className="w-full rounded-xl bg-accent-600 py-5 text-xl font-bold text-on-accent hover:bg-accent-hover active:scale-95 transition-transform"
       >
         New Game
       </button>
@@ -245,7 +245,7 @@ export function RolloverScreen({ game, onUpdate }: { game: KillerGame; onUpdate:
 
       <button
         onClick={() => onUpdate(resetGame(totalPot))}
-        className="w-full rounded-xl bg-amber-500 py-5 text-xl font-bold text-white hover:bg-amber-600 active:scale-95 transition-transform"
+        className="w-full rounded-xl bg-amber-fill py-5 text-xl font-bold text-white active:scale-95 transition-transform"
       >
         Re-enrol Players (£{totalPot + 1}+ pot)
       </button>

@@ -53,7 +53,7 @@ export function LobbyScreen({ game, onUpdate }: { game: KillerGame; onUpdate: (g
               <span className="font-medium">{p.name}</span>
               <button
                 onClick={() => onUpdate(removePlayer(game, p.id))}
-                className="text-red-500 text-sm font-semibold px-2 py-1 rounded hover:bg-red-50 active:scale-90"
+                className="btn-danger text-sm"
               >
                 Remove
               </button>
@@ -70,7 +70,7 @@ export function LobbyScreen({ game, onUpdate }: { game: KillerGame; onUpdate: (g
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             placeholder="Player name"
             maxLength={20}
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="input min-w-0 flex-1"
           />
           <button
             onClick={handleAdd}
@@ -85,7 +85,7 @@ export function LobbyScreen({ game, onUpdate }: { game: KillerGame; onUpdate: (g
       <button
         onClick={() => onUpdate(startGame(game))}
         disabled={game.players.length < 2}
-        className="w-full rounded-xl bg-emerald-600 py-5 text-xl font-bold text-white hover:bg-emerald-700 disabled:opacity-40 active:scale-95 transition-transform"
+        className="w-full rounded-xl bg-accent-600 py-5 text-xl font-bold text-on-accent hover:bg-accent-hover disabled:opacity-40 active:scale-95 transition-transform"
       >
         Start Game
       </button>
@@ -130,10 +130,10 @@ export function ShuffleScreen({ game, onUpdate }: { game: KillerGame; onUpdate: 
             <div
               key={p.id}
               className={`flex items-center gap-3 rounded-lg px-4 py-3 transition-all duration-75 ${
-                done ? "bg-emerald-50 border border-emerald-200" : "bg-slate-50 border border-slate-200"
+                done ? "bg-accent-50 border border-accent-200" : "bg-slate-50 border border-slate-200"
               }`}
             >
-              <span className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${done ? "bg-emerald-600 text-white" : "bg-slate-300 text-slate-700"}`}>
+              <span className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${done ? "bg-accent-600 text-on-accent" : "bg-slate-300 text-slate-700"}`}>
                 {i + 1}
               </span>
               <span className="font-semibold text-lg">{p.name}</span>
@@ -150,7 +150,7 @@ export function ShuffleScreen({ game, onUpdate }: { game: KillerGame; onUpdate: 
       {done && (
         <button
           onClick={() => onUpdate(continueAfterShuffle(game))}
-          className="w-full rounded-xl bg-emerald-600 py-5 text-xl font-bold text-white hover:bg-emerald-700 active:scale-95 transition-transform"
+          className="w-full rounded-xl bg-accent-600 py-5 text-xl font-bold text-on-accent hover:bg-accent-hover active:scale-95 transition-transform"
         >
           Continue
         </button>

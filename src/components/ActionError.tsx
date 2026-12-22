@@ -13,7 +13,7 @@ const MESSAGES: Record<string, string> = {
 export function ActionError({ code }: { code?: string }) {
   if (!code) return null;
   return (
-    <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700" role="alert">
+    <p className="btn-danger text-sm" role="alert">
       {MESSAGES[code] ?? "That did not work. Try again."}
     </p>
   );

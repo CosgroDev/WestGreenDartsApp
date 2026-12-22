@@ -41,7 +41,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
             id="doublesPick"
             value={pick}
             onChange={(e) => setPick(e.target.value)}
-            className="flex-1 rounded-md border border-slate-300 px-3 py-2"
+            className="input flex-1"
           >
             <option value="">-- Select player --</option>
             {available.map((p) => (
@@ -54,7 +54,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
             type="button"
             onClick={add}
             disabled={!pick}
-            className="rounded-md bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 disabled:opacity-40"
+            className="btn-secondary text-sm disabled:opacity-40"
           >
             Add
           </button>
@@ -69,7 +69,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
               className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2 text-sm"
             >
               <span className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-100 text-xs font-bold text-accent-700">
                   {i + 1}
                 </span>
                 <span className="font-semibold">{nameById.get(id)}</span>
@@ -79,7 +79,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
                   type="button"
                   onClick={() => move(i, -1)}
                   disabled={i === 0}
-                  className="rounded border border-slate-300 px-2 py-1 text-xs disabled:opacity-30"
+                  className="btn-secondary !px-0 w-11 disabled:opacity-30"
                   aria-label="Move up"
                 >
                   ↑
@@ -88,7 +88,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
                   type="button"
                   onClick={() => move(i, 1)}
                   disabled={i === order.length - 1}
-                  className="rounded border border-slate-300 px-2 py-1 text-xs disabled:opacity-30"
+                  className="btn-secondary !px-0 w-11 disabled:opacity-30"
                   aria-label="Move down"
                 >
                   ↓
@@ -96,9 +96,10 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
                 <button
                   type="button"
                   onClick={() => remove(id)}
-                  className="rounded border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-600"
+                  className="btn-danger w-11 !px-0"
+                  aria-label={`Remove ${nameById.get(id)}`}
                 >
-                  Remove
+                  ✕
                 </button>
               </span>
             </li>
@@ -111,7 +112,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
       <button
         type="submit"
         disabled={order.length === 0}
-        className="rounded-md bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+        className="btn-primary w-full disabled:opacity-40"
       >
         Start Doubles Switch
       </button>

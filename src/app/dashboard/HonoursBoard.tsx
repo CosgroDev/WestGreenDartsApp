@@ -15,15 +15,14 @@ export function HonoursBoard({ players, seasonName }: { players: PlayerCard[]; s
           <details key={honour.id} className="group rounded-xl border border-slate-300 bg-surface-raised px-3 py-2.5">
             <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-emerald-800">{honour.title}</p>
+                <p className="text-xs font-semibold text-accent-800">{honour.title}</p>
                 <p className="truncate font-semibold text-slate-900">
                   {honour.leaders.length
                     ? honour.leaders.map(l => l.player.name).join(" & ")
                     : <span className="font-normal text-slate-500">Awaiting qualifying results</span>}
                 </p>
               </div>
-              <p className="shrink-0 text-xl font-bold tabular-nums text-white">{honour.value}</p>
-              <span className="text-xs text-slate-400 transition-transform group-open:rotate-180" aria-hidden>▾</span>
+              <p className="shrink-0 text-xl font-bold tabular-nums text-slate-900">{honour.value}</p>
             </summary>
             <div className="mt-2 space-y-2 border-t border-slate-300 pt-2 text-sm">
               {honour.leaders.map(({ player, evidence }) => (
@@ -42,7 +41,7 @@ export function HonoursBoard({ players, seasonName }: { players: PlayerCard[]; s
         ))}
       </div>
       <details className="mt-3 text-xs text-slate-600">
-        <summary className="cursor-pointer font-semibold text-emerald-800">About these awards</summary>
+        <summary className="cursor-pointer font-semibold text-accent-800">About these awards</summary>
         <p className="mt-2">
           Rate awards need at least six completed legs. Matches and legs played are shown so each result has
           context. Equal results share the honour.

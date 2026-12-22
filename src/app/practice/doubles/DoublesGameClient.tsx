@@ -118,7 +118,7 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
       <div className="flex flex-col gap-4">
         <div className="card text-center py-6">
           <p className="text-5xl mb-3">🏆</p>
-          <h2 className="text-2xl font-bold text-emerald-700">
+          <h2 className="text-2xl font-bold text-accent-700">
             {winners.length === 1
               ? `${nameOf(winners[0])} wins!`
               : winners.length > 1
@@ -147,7 +147,7 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full bg-slate-800 text-white px-3 py-1 text-sm font-bold">
+                <span className="rounded-full bg-slate-200 text-slate-900 px-3 py-1 text-sm font-bold">
                   {p.score}
                 </span>
               </div>
@@ -158,13 +158,13 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
         <div className="card flex flex-col gap-2">
           <a
             href="/practice/doubles"
-            className="rounded-md bg-emerald-600 px-4 py-3 text-center text-white font-semibold hover:bg-emerald-700"
+            className="btn-primary w-full"
           >
             Play again
           </a>
           <a
             href="/practice"
-            className="rounded-md border border-slate-300 px-4 py-2 text-center text-sm text-slate-700 hover:border-slate-400"
+            className="btn-secondary text-sm"
           >
             Back to Practice
           </a>
@@ -190,30 +190,30 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
   return (
     <div className="card flex flex-col gap-3">
       {/* Header / end game */}
-      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
         <div>
           <p className="text-xs text-slate-500">Doubles Switch</p>
           <p className="text-sm font-semibold text-slate-800">{players.length} players</p>
         </div>
         {confirmEnd ? (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={endGame}
               disabled={pending}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="btn-primary disabled:opacity-50"
             >
               End & show winner
             </button>
             <button
               onClick={quit}
               disabled={pending}
-              className="rounded-md bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="btn-secondary text-sm disabled:opacity-50"
             >
               Quit
             </button>
             <button
               onClick={() => setConfirmEnd(false)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+              className="btn-secondary text-sm"
             >
               Cancel
             </button>
@@ -221,7 +221,7 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
         ) : (
           <button
             onClick={() => setConfirmEnd(true)}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-400"
+            className="btn-secondary text-sm"
           >
             End game
           </button>
@@ -229,12 +229,12 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
       </div>
 
       {/* Active player + target */}
-      <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-4 text-center">
-        <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wide">
+      <div className="rounded-lg bg-accent-50 border border-accent-200 px-3 py-4 text-center">
+        <p className="text-xs font-semibold text-accent-700 uppercase tracking-wide">
           {nameOf(active)}&apos;s throw
         </p>
-        <p className="text-5xl font-extrabold text-emerald-800 mt-1">D{active.current_target}</p>
-        <p className="text-xs text-emerald-500 mt-1">{phaseLabel}</p>
+        <p className="text-5xl font-extrabold text-accent-800 mt-1">D{active.current_target}</p>
+        <p className="text-xs text-accent-700 mt-1">{phaseLabel}</p>
       </div>
 
       {/* Dart slots */}
@@ -250,12 +250,12 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
                   state === "miss"
                     ? "border-red-200 bg-red-50 text-red-500"
                     : state === "active"
-                    ? "border-emerald-400 bg-white text-emerald-700"
+                    ? "border-accent-400 bg-white text-accent-700"
                     : "border-slate-200 bg-slate-50 text-slate-400"
                 }`}
               >
                 Dart {i + 1}
-                <div className="text-[11px] font-normal">
+                <div className="text-xs font-normal">
                   {state === "miss" ? "missed" : state === "active" ? "throwing" : "—"}
                 </div>
               </div>
@@ -269,7 +269,7 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
         <button
           onClick={onHit}
           disabled={pending}
-          className="rounded-md bg-emerald-600 py-4 text-lg font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+          className="rounded-md bg-accent-600 py-4 text-lg font-bold text-on-accent hover:bg-accent-hover disabled:opacity-50"
         >
           Hit ✓
         </button>
@@ -290,16 +290,16 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
             <div
               key={p.id}
               className={`flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs ${
-                p.id === active.id ? "bg-emerald-50 border border-emerald-200" : "bg-slate-50"
+                p.id === active.id ? "bg-accent-50 border border-accent-200" : "bg-slate-50"
               }`}
             >
               <span className="font-semibold text-slate-700">
-                {nameOf(p)} {p.id === active.id && <span className="text-emerald-600">● to throw</span>}
+                {nameOf(p)} {p.id === active.id && <span className="text-accent-700">● to throw</span>}
               </span>
               <span className="flex items-center gap-2 text-slate-500">
                 <span>D{p.current_target}</span>
                 <span>{pct(p.hits, p.round_index)}%</span>
-                <span className="rounded-full bg-slate-800 text-white px-2 py-0.5 font-bold">{p.score}</span>
+                <span className="rounded-full bg-slate-200 text-slate-900 px-2 py-0.5 font-bold">{p.score}</span>
               </span>
             </div>
           ))}

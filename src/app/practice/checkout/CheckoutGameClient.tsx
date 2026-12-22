@@ -94,13 +94,13 @@ export default function CheckoutGameClient({ sessionId }: { sessionId: string })
         <div className="card flex flex-col gap-2">
           <a
             href="/practice/checkout"
-            className="rounded-md bg-blue-600 px-4 py-3 text-center text-white font-semibold hover:bg-blue-700"
+            className="btn-primary w-full"
           >
             Play again
           </a>
           <a
             href="/practice"
-            className="rounded-md border border-slate-300 px-4 py-2 text-center text-sm text-slate-700 hover:border-slate-400"
+            className="btn-secondary text-sm"
           >
             Back to Practice
           </a>
@@ -114,23 +114,23 @@ export default function CheckoutGameClient({ sessionId }: { sessionId: string })
   // ── In-progress screen ──────────────────────────────────────────
   return (
     <div className="card flex flex-col gap-3">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
         <div>
           <p className="text-xs text-slate-500">Random Checkout</p>
           <p className="text-sm font-semibold text-slate-800">{playerName}</p>
         </div>
         {confirmEnd ? (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={endGame}
               disabled={pending}
-              className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="btn-primary disabled:opacity-50"
             >
               End & see stats
             </button>
             <button
               onClick={() => setConfirmEnd(false)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+              className="btn-secondary text-sm"
             >
               Cancel
             </button>
@@ -138,7 +138,7 @@ export default function CheckoutGameClient({ sessionId }: { sessionId: string })
         ) : (
           <button
             onClick={() => setConfirmEnd(true)}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-400"
+            className="btn-secondary text-sm"
           >
             End game
           </button>
@@ -167,7 +167,7 @@ export default function CheckoutGameClient({ sessionId }: { sessionId: string })
               key={d}
               onClick={() => record(true, d)}
               disabled={pending || !canFinishFrom(session.current_target, d)}
-              className="rounded-md bg-blue-600 py-4 text-lg font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md bg-accent-600 py-4 text-lg font-bold text-on-accent hover:bg-accent-hover disabled:opacity-50"
             >
               {d} dart{d > 1 ? "s" : ""}
             </button>

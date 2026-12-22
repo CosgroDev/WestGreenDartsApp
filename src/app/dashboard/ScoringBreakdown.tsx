@@ -55,7 +55,7 @@ export function ScoringBreakdown({ team, players }: Props) {
           id="scoring-player"
           value={selected}
           onChange={(e) => setSelected(e.target.value)}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+          className="input w-full"
         >
           <option value="all">All players</option>
           {players.map((p) => (
@@ -87,7 +87,7 @@ export function ScoringBreakdown({ team, players }: Props) {
 
       {!player && maximums.length > 0 && (
         <div>
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">180s hit</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">180s hit</p>
           <div className="flex flex-wrap gap-2">
             {maximums.map((p) => (
               <span key={p.player_id} className="rounded-full bg-amber-50 px-3 py-1 text-sm text-amber-700">

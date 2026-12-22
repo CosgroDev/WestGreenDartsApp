@@ -16,7 +16,7 @@ export default async function CheckoutPage() {
           <p className="text-sm text-slate-600">Practice arena</p>
           <Link
             href="/practice"
-            className="rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-600 hover:border-slate-400 hover:text-slate-800"
+            className="btn-secondary text-sm"
           >
             ← Practice
           </Link>
@@ -46,7 +46,7 @@ export default async function CheckoutPage() {
             <label className="text-sm text-slate-700" htmlFor="playerId">
               Select player
             </label>
-            <select id="playerId" name="playerId" required className="rounded-md border border-slate-300 px-3 py-2">
+            <select id="playerId" name="playerId" required className="input w-full">
               <option value="">-- Select player --</option>
               {players.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -57,7 +57,7 @@ export default async function CheckoutPage() {
           </div>
           <button
             type="submit"
-            className="rounded-md bg-blue-600 px-4 py-3 text-white font-semibold hover:bg-blue-700"
+            className="btn-primary w-full"
           >
             Start Random Checkout
           </button>

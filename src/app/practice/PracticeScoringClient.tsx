@@ -6,6 +6,7 @@ import { canFinishFrom } from "@/lib/scoringUtils";
 
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { CheckoutDartsPrompt, ScoreKeypad } from "@/app/scoring/parts";
 import type { LegStats } from "@/lib/scoringUtils";
 import {
   loadPracticeStateAction,
@@ -136,14 +137,18 @@ export default function PracticeScoringClient() {
       return next > 180 ? prev : next;
     });
   };
-  const clearInput = () => { if (!pending && !saveError) setInputScore(0); };
 
-  const submitScore = (darts = 3, checkoutScore?: number) => {
+  /** A score that finishes the leg asks how many darts it took before it is saved. */
+  const enterScore = (score: number) => {
+    if (pending || saveError) return;
+    const left = activeSide === "a" ? remainingA : remainingB;
+    if (score === left && canFinishFrom(left)) setFinishScore(score);
+    else saveVisit(score, 3);
+  };
+
+  const saveVisit = (score: number, darts: number) => {
     if (!gameId || !meta || gameStatus === "completed") return;
     if (pending || saveError) return;
-    const score = checkoutScore ?? inputScore;
-    const remaining = activeSide === "a" ? remainingA : remainingB;
-    if (checkoutScore === undefined && score === remaining && canFinishFrom(remaining)) { setFinishScore(score); return; }
     const requestId = crypto.randomUUID();
     startTransition(async () => {
       const res = await recordPracticeVisitAction(gameId, activeSide, score, darts, meta?.revision, requestId);
@@ -202,6 +207,32 @@ export default function PracticeScoringClient() {
     return <div className="card text-sm text-slate-600"><p>Loading…</p><ScoreSaveStatus pending={pending} saved={saved} error={saveError} retry={retrySave} reload={reloadLatest} /></div>;
   }
 
+  const deleteControls = confirmDelete ? (
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-slate-600 flex-1">Delete this session?</span>
+        <button
+          className="btn-danger-fill"
+          onClick={deleteSession}
+          disabled={pending || saveError !== null || !meta}
+        >
+          Yes, delete
+        </button>
+        <button
+          className="btn-secondary text-sm"
+          onClick={() => setConfirmDelete(false)}
+        >
+          Cancel
+        </button>
+      </div>
+    ) : (
+      <button
+        className="btn-danger text-sm"
+        onClick={() => setConfirmDelete(true)}
+      >
+        Delete session
+      </button>
+    );
+
   // Post-leg summary
   if (gameStatus === "completed") {
     const winnerName = winner === "player_a" ? playerAName : winner === "player_b" ? playerBName : "–";
@@ -215,13 +246,13 @@ export default function PracticeScoringClient() {
         <div className="grid grid-cols-2 gap-3">
           <div className={`card ${winner === "player_a" ? "border-emerald-300 ring-1 ring-emerald-200" : ""}`}>
             {winner === "player_a" && (
-              <p className="text-xs font-semibold text-emerald-600 mb-1">Winner</p>
+              <p className="text-xs font-semibold text-emerald-700 mb-1">Winner</p>
             )}
             {statsA && <StatGrid stats={statsA} name={playerAName} />}
           </div>
           <div className={`card ${winner === "player_b" ? "border-emerald-300 ring-1 ring-emerald-200" : ""}`}>
             {winner === "player_b" && (
-              <p className="text-xs font-semibold text-emerald-600 mb-1">Winner</p>
+              <p className="text-xs font-semibold text-emerald-700 mb-1">Winner</p>
             )}
             {statsB && <StatGrid stats={statsB} name={playerBName} />}
           </div>
@@ -237,13 +268,13 @@ export default function PracticeScoringClient() {
               <p className="text-xs text-slate-600">{legsToPlay} leg{legsToPlay !== 1 ? "s" : ""} played</p>
               <a
                 href="/dashboard"
-                className="rounded-md bg-emerald-600 px-4 py-3 text-center text-white font-semibold hover:bg-emerald-700"
+                className="btn-primary w-full"
               >
                 Dashboard
               </a>
               <a
                 href="/practice"
-                className="rounded-md border border-slate-300 px-4 py-2 text-center text-sm text-slate-700 hover:border-slate-400"
+                className="btn-secondary text-sm"
               >
                 Back to sessions
               </a>
@@ -255,203 +286,138 @@ export default function PracticeScoringClient() {
               </p>
               <button
                 onClick={goToNextLeg}
-                className="rounded-md bg-emerald-600 px-4 py-3 text-white font-semibold hover:bg-emerald-700"
+                className="btn-primary w-full"
               >
                 Start leg {legIndex + 1}
               </button>
               <a
                 href="/practice"
-                className="rounded-md border border-slate-300 px-4 py-2 text-center text-sm text-slate-700 hover:border-slate-400"
+                className="btn-secondary text-sm"
               >
                 Back to sessions
               </a>
             </>
           )}
           <div className="border-t border-slate-100 pt-2">
-            {confirmDelete ? (
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-slate-600 flex-1">Delete this session?</span>
-                <button
-                  className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-                  onClick={deleteSession}
-                  disabled={pending || saveError !== null || !meta}
-                >
-                  Yes, delete
-                </button>
-                <button
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-slate-400"
-                  onClick={() => setConfirmDelete(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
-                onClick={() => setConfirmDelete(true)}
-              >
-                Delete session
-              </button>
-            )}
+            {deleteControls}
           </div>
         </div>
       </div>
     );
   }
 
-  // In-progress scoring
+  // In-progress scoring: the same layout, keypad and quick scores as a league match
+  const locked = pending || saveError !== null || !meta;
+  const throwerName = activeSide === "a" ? playerAName : playerBName;
+  const remaining = activeSide === "a" ? remainingA : remainingB;
+  const finishHint = activeSide === "a" ? finishHintA : finishHintB;
+
+  const scorePanel = (side: "a" | "b") => {
+    const throwing = activeSide === side;
+    return (
+      <button
+        type="button"
+        className={`score-panel min-w-0 ${throwing ? "active" : ""}`}
+        onClick={() => setActiveSide(side)}
+        disabled={locked || finishScore !== null}
+      >
+        <p className="max-w-full truncate text-sm font-semibold text-slate-700">{side === "a" ? playerAName : playerBName}</p>
+        <p className={`score-remaining play-remaining mt-1 ${side === "a" ? "text-accent-700" : "text-slate-800"}`}>
+          {side === "a" ? remainingA : remainingB}
+        </p>
+        <p className={`mt-0.5 text-xs font-bold uppercase leading-4 tracking-widest ${throwing ? "text-accent-700" : "text-transparent"}`}>
+          ● Throwing
+        </p>
+      </button>
+    );
+  };
+
   return (
-    <div className="card flex flex-col gap-3">
-      {/* Navigation + leg progress */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-        <div className="flex items-center gap-2">
-          <a
-            href="/dashboard"
-            className="rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-600 hover:border-slate-400 hover:text-slate-800"
-          >
-            ← Dashboard
-          </a>
-          <a
-            href="/practice"
-            className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-          >
-            Sessions
-          </a>
-        </div>
-        {meta && (
-          <span className="text-sm font-semibold text-slate-800">Leg {legIndex} of {legsToPlay}</span>
-        )}
-      </div>
-
-      {/* Player toggle + input display */}
-      <div className="flex items-center justify-between">
-        <div className="flex gap-2">
-          <button
-            className={`px-3 py-1 rounded-md text-sm font-semibold ${
-              activeSide === "a" ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-800"
-            }`}
-            disabled={pending || saveError !== null} onClick={() => setActiveSide("a")}
-          >
-            {playerAName}
-          </button>
-          <button
-            className={`px-3 py-1 rounded-md text-sm font-semibold ${
-              activeSide === "b" ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-800"
-            }`}
-            disabled={pending || saveError !== null} onClick={() => setActiveSide("b")}
-          >
-            {playerBName}
-          </button>
-        </div>
-        <div className="text-xl font-bold text-slate-800">{inputScore || "–"}</div>
-      </div>
-
-      {/* Remaining scores */}
-      <div className="flex gap-2">
-        <div
-          className={`flex-1 rounded-lg border px-3 py-2 ${
-            activeSide === "a" ? "border-emerald-300 bg-emerald-50" : "border-slate-200 bg-white"
-          }`}
-        >
-          <p className="text-xs uppercase font-medium text-emerald-700 truncate">{playerAName}</p>
-          <p className="text-3xl font-bold text-emerald-900">{remainingA}</p>
-          {activeSide === "a" && finishHintA && (
-            <p className="text-xs text-emerald-600 mt-0.5">{finishHintA}</p>
+    <div className="flex flex-col gap-3">
+      <div className="play-layout">
+        <div className="play-board">
+          <header className="flex items-center justify-between gap-2">
+            <a
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+              href="/practice"
+              aria-label="Back to practice"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </a>
+            <h1 className="text-lg font-bold">Practice</h1>
+            <span className="chip bg-slate-100 text-slate-700">Leg {legIndex} of {legsToPlay}</span>
+          </header>
+          <section className="grid grid-cols-2 gap-2">
+            {scorePanel("a")}
+            {scorePanel("b")}
+          </section>
+          {finishHint && (
+            <div className="finish-banner play-finish">
+              <span aria-hidden="true">🎯</span>
+              <span>{remaining} out: <span className="tracking-wide">{finishHint}</span></span>
+            </div>
           )}
+          {alert && <div role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{alert}</div>}
+          <ConnectionBanner />
+          {/* Reserved height: "Saving…" must not move the keys under a thumb. */}
+          <div className="min-h-[20px]">
+            <ScoreSaveStatus pending={pending} saved={saved} error={saveError} retry={retrySave} reload={reloadLatest} />
+          </div>
         </div>
-        <div
-          className={`flex-1 rounded-lg border px-3 py-2 ${
-            activeSide === "b" ? "border-emerald-300 bg-emerald-50" : "border-slate-200 bg-white"
-          }`}
-        >
-          <p className="text-xs uppercase font-medium text-slate-600 truncate">{playerBName}</p>
-          <p className="text-3xl font-bold text-slate-900">{remainingB}</p>
-          {activeSide === "b" && finishHintB && (
-            <p className="text-xs text-emerald-600 mt-0.5">{finishHintB}</p>
+
+        <section className="card play-entry flex flex-col gap-1.5 !p-2">
+          {finishScore !== null ? (
+            <CheckoutDartsPrompt
+              score={finishScore}
+              keyClass=""
+              disabled={locked}
+              onDarts={(darts) => saveVisit(finishScore, darts)}
+              onCancel={() => setFinishScore(null)}
+            />
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 pr-3">
+                <button
+                  type="button"
+                  className="btn-secondary h-11 shrink-0 !px-3 !py-0 text-sm"
+                  onClick={undo}
+                  disabled={locked}
+                  aria-label="Undo last score"
+                >
+                  ↩ Undo
+                </button>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600">{throwerName} scored</span>
+                <span className="score-remaining text-4xl text-slate-900">{inputScore}</span>
+              </div>
+              <div className="grid grid-cols-6 gap-1.5">
+                {[26, 45, 60, 85, 100, 140].map((score) => (
+                  <button key={score} type="button" className="quick-score" onClick={() => enterScore(score)} disabled={locked}>
+                    {score}
+                  </button>
+                ))}
+              </div>
+              <ScoreKeypad
+                keyClass=""
+                disabled={locked}
+                onDigit={handleKey}
+                onDelete={() => setInputScore((value) => Math.floor(value / 10))}
+                onEnter={() => enterScore(inputScore)}
+              />
+            </>
           )}
-        </div>
+        </section>
       </div>
 
-      {alert && <div role="alert" className="text-sm text-red-800 rounded-md bg-red-50 px-3 py-2">{alert}</div>}
-      <ConnectionBanner />
-      <ScoreSaveStatus pending={pending} saved={saved} error={saveError} retry={retrySave} reload={reloadLatest} />
-
-      {finishScore !== null && <div className="rounded-md bg-emerald-50 p-3">
-        <p>How many darts on the checkout?</p>
-        {[1, 2, 3].map(d => <button key={d} className="btn-secondary m-1" disabled={pending || saveError !== null || !canFinishFrom(finishScore, d)} onClick={() => submitScore(d, finishScore)}>{d} dart{d > 1 ? "s" : ""}</button>)}
-        <button className="btn-secondary" disabled={pending || saveError !== null} onClick={() => setFinishScore(null)}>Cancel</button>
-      </div>}
-      {/* Numpad */}
-      <div className="grid grid-cols-3 gap-2">
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
-          <button
-            key={n}
-            className="rounded-md border border-slate-300 bg-white py-4 text-lg font-semibold hover:bg-slate-50 active:bg-slate-100"
-            onClick={() => handleKey(n)}
-            disabled={pending || saveError !== null || !meta}
-          >
-            {n}
-          </button>
-        ))}
-        <button
-          className="rounded-md bg-emerald-600 text-white py-3 font-semibold hover:bg-emerald-700 disabled:opacity-50"
-          onClick={() => submitScore()}
-          disabled={pending || saveError !== null || !meta}
-        >
-          Enter
-        </button>
-        <button
-          className="rounded-md bg-slate-100 text-slate-800 py-3 font-semibold hover:bg-slate-200 disabled:opacity-50"
-          onClick={clearInput}
-          disabled={pending || saveError !== null || !meta}
-        >
-          Clear
-        </button>
-        <button
-          className="rounded-md bg-red-50 text-red-700 py-3 font-semibold hover:bg-red-100 disabled:opacity-50"
-          onClick={undo}
-          disabled={pending || saveError !== null || !meta}
-        >
-          Undo
-        </button>
-      </div>
-
-      {/* Live per-player stats */}
       {meta && (
-        <div className="grid grid-cols-2 gap-3 border-t border-slate-200 pt-3">
+        <div className="card grid grid-cols-2 gap-3">
           {statsA && <StatGrid stats={statsA} name={playerAName} />}
           {statsB && <StatGrid stats={statsB} name={playerBName} />}
         </div>
       )}
 
-      {/* Delete session */}
-      <div className="border-t border-slate-100 pt-2">
-        {confirmDelete ? (
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-slate-600 flex-1">Delete this session?</span>
-            <button
-              className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-              onClick={deleteSession}
-              disabled={pending || saveError !== null || !meta}
-            >
-              Yes, delete
-            </button>
-            <button
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-slate-400"
-              onClick={() => setConfirmDelete(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button
-            className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
-            onClick={() => setConfirmDelete(true)}
-          >
-            Delete session
-          </button>
-        )}
-      </div>
+      <div className="card">{deleteControls}</div>
     </div>
   );
 }

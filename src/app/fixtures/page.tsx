@@ -1,3 +1,4 @@
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { ActionError } from "@/components/ActionError";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -6,20 +7,11 @@ import Link from "next/link";
 import { getFixtures } from "@/data/fixtures";
 import { getSeasons } from "@/data/seasons";
 import { getPlayerForm, suggestTeam } from "@/data/form";
+import { daysUntil, formatFixtureDate, nextFixture } from "@/lib/nextFixture";
 import { FormPills } from "@/components/FormPills";
 import { deleteFixtureAction } from "./actions";
 import { CreateFixtureForm } from "./CreateFixtureForm";
 import { SeasonFilter } from "./SeasonFilter";
-
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit"
-  }).format(new Date(date));
-}
 
 export default async function FixturesPage({
   searchParams: paramsPromise
@@ -60,16 +52,14 @@ export default async function FixturesPage({
 
   // Next upcoming fixture (future-dated)
   const now = new Date();
-  const upcoming = fixtures
-    .filter((f) => new Date(f.starts_at) > now)
-    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())[0];
+  const upcoming = nextFixture(fixtures, now);
 
   // Split into active (no final result yet) and completed.
   // Upcoming list leads with the next game: future fixtures soonest-first,
   // then any older in-progress ones. Completed shows most recent first.
   const time = (f: (typeof fixtures)[number]) => new Date(f.starts_at).getTime();
   const activeFixtures = fixtures
-    .filter((f) => f.status === "in_progress" || f.status === "scheduled")
+    .filter((f) => f.status === "scheduled")
     .sort((a, b) => {
       const aFuture = time(a) >= now.getTime();
       const bFuture = time(b) >= now.getTime();
@@ -90,12 +80,12 @@ export default async function FixturesPage({
   const suggestion = upcoming ? suggestTeam(await getPlayerForm(selectedSeasonId)) : null;
 
   const renderFixture = (fixture: (typeof fixtures)[number]) => (
-    <div key={fixture.id} className="card hover:border-emerald-200 transition py-3">
+    <div key={fixture.id} className="card hover:border-accent-200 transition py-3">
       <div className="flex justify-between items-start gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500">{fixture.season}</span>
-            <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-xs">
+            <span className="rounded-full bg-accent-50 text-accent-700 px-2 py-0.5 text-xs">
               {fixture.home ? "Home" : "Away"}
             </span>
             {fixture.status && (
@@ -130,11 +120,11 @@ export default async function FixturesPage({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div>
             <h2 className="text-base font-semibold">
               {fixture.home ? "Home vs" : "Away @"} {fixture.opponent}
             </h2>
-            <span className="text-sm text-slate-600">{formatDate(fixture.starts_at)}</span>
+            <p className="text-sm text-slate-600">{formatFixtureDate(fixture.starts_at)}</p>
           </div>
           {fixture.venue && <p className="text-sm text-slate-600">{fixture.venue}</p>}
           {fixture.notes && <p className="text-xs text-slate-500 line-clamp-2">{fixture.notes}</p>}
@@ -142,7 +132,7 @@ export default async function FixturesPage({
         <div className="flex items-start gap-2">
           <Link
             href={`/fixtures/${fixture.id}`}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-accent-200 bg-accent-50 text-accent-700 hover:bg-accent-100"
             title="Open fixture"
             aria-label="Open fixture"
           >
@@ -153,16 +143,17 @@ export default async function FixturesPage({
           {fixture.games_count === 0 && (
             <form action={deleteFixtureAction}>
               <input type="hidden" name="fixtureId" value={fixture.id} />
-              <button
-                type="submit"
-                className="rounded-full border border-slate-300 w-9 h-9 flex items-center justify-center text-slate-500 hover:border-red-200 hover:text-red-600"
-                title="Delete fixture (only if no games)"
-                aria-label="Delete fixture"
+              <ConfirmSubmit
+                label="Delete fixture"
+                title={`Delete the fixture against ${fixture.opponent}?`}
+                detail="This cannot be undone."
+                confirmLabel="Delete fixture"
+                className="rounded-full border border-slate-300 w-11 h-11 flex items-center justify-center text-slate-500 hover:border-red-200 hover:text-red-600"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M18 6L6 18M6 6l12 12" />
                 </svg>
-              </button>
+              </ConfirmSubmit>
             </form>
           )}
         </div>
@@ -175,54 +166,35 @@ export default async function FixturesPage({
       <header className="card">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Match calendar</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">Match calendar</p>
             <h1 className="text-2xl font-bold">Fixtures</h1>
             <p className="mt-1 text-sm text-slate-500">{fixtures.length} fixture{fixtures.length === 1 ? "" : "s"}</p>
           </div>
-          <Link href="/seasons" className="chip border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">
+          <Link href="/seasons" className="chip min-h-[44px] whitespace-nowrap border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">
             Manage seasons
           </Link>
         </div>
         <div className="mt-3">
           <SeasonFilter seasonNames={uniqueSeasonNames} selected={defaultSeasonName} />
         </div>
-        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
-            <p className="text-xs text-emerald-700 uppercase tracking-wide">Fixture wins</p>
-            <p className="text-lg font-semibold text-emerald-900">{fixtureWins}</p>
-          </div>
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-            <p className="text-xs text-amber-700 uppercase tracking-wide">Fixture draws</p>
-            <p className="text-lg font-semibold text-amber-900">{fixtureDraws}</p>
-          </div>
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2">
-            <p className="text-xs text-red-700 uppercase tracking-wide">Fixture losses</p>
-            <p className="text-lg font-semibold text-red-900">{fixtureLosses}</p>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-            <p className="text-xs text-slate-600 uppercase tracking-wide">+/− Legs</p>
-            <p
-              className={`text-lg font-semibold ${
-                legsFor - legsAgainst > 0
-                  ? "text-emerald-800"
-                  : legsFor - legsAgainst < 0
-                  ? "text-red-800"
-                  : "text-slate-900"
-              }`}
-            >
-              {legsFor - legsAgainst > 0 ? "+" : ""}
-              {legsFor - legsAgainst}
-            </p>
-            <p className="text-xs text-slate-500">
-              {legsFor} for / {legsAgainst} against
-            </p>
-          </div>
-        </div>
+        <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
+          {[
+            { label: "Won", value: fixtureWins, tone: "border-emerald-200 bg-emerald-50 text-emerald-800" },
+            { label: "Drawn", value: fixtureDraws, tone: "border-amber-200 bg-amber-50 text-amber-800" },
+            { label: "Lost", value: fixtureLosses, tone: "border-red-200 bg-red-50 text-red-800" },
+            { label: "Legs +/−", value: `${legsFor > legsAgainst ? "+" : ""}${legsFor - legsAgainst}`, tone: "border-slate-200 bg-slate-50 text-slate-800" }
+          ].map((stat) => (
+            <div key={stat.label} className={`flex flex-col-reverse rounded-lg border px-1 py-2 ${stat.tone}`}>
+              <dt className="text-xs">{stat.label}</dt>
+              <dd className="text-xl font-bold tabular-nums">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
       </header>
       <ActionError code={actionError} />
 
       {inProgressFixtures.length > 0 && (
-        <section className="card !border-amber-300" style={{ boxShadow: "0 0 24px rgba(245,158,11,0.18)" }}>
+        <section className="card !border-amber-300" style={{ boxShadow: "0 0 24px rgb(var(--c-amber-500) / 0.18)" }}>
           <div className="flex items-center gap-2">
             <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" />
@@ -240,11 +212,11 @@ export default async function FixturesPage({
                     {f.home ? "Home vs" : "Away @"} {f.opponent}
                   </h2>
                   <p className="text-sm text-slate-600">
-                    {f.games_count} game{f.games_count === 1 ? "" : "s"} added · {formatDate(f.starts_at)}
+                    {f.games_count} game{f.games_count === 1 ? "" : "s"} added · {formatFixtureDate(f.starts_at)}
                   </p>
                 </div>
-                <Link href={`/fixtures/${f.id}`} className="btn-primary text-sm shrink-0">
-                  Open
+                <Link href={`/fixtures/${f.id}`} className="btn-primary shrink-0">
+                  Score
                 </Link>
               </div>
             ))}
@@ -253,20 +225,17 @@ export default async function FixturesPage({
       )}
 
       {upcoming && (
-        <section className="card !border-emerald-200" style={{ boxShadow: "0 0 24px rgba(18,184,134,0.12)" }}>
+        <section className="card !border-accent-200" style={{ boxShadow: "0 0 24px rgb(var(--c-accent-700) / 0.12)" }}>
           <div className="flex justify-between items-start gap-3">
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">
                 Next match ·{" "}
-                {(() => {
-                  const days = Math.ceil((new Date(upcoming.starts_at).getTime() - now.getTime()) / 86400000);
-                  return days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
-                })()}
+                {daysUntil(upcoming.starts_at, now)}
               </p>
               <h2 className="text-lg font-bold">
                 {upcoming.home ? "Home vs" : "Away @"} {upcoming.opponent}
               </h2>
-              <p className="text-sm text-slate-600">{formatDate(upcoming.starts_at)}</p>
+              <p className="text-sm text-slate-600">{formatFixtureDate(upcoming.starts_at)}</p>
               {upcoming.venue && <p className="text-sm text-slate-500">{upcoming.venue}</p>}
             </div>
             <Link href={`/fixtures/${upcoming.id}`} className="btn-primary text-sm">
@@ -281,12 +250,8 @@ export default async function FixturesPage({
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-lg font-semibold">Suggested team</h2>
-              <p className="text-xs text-slate-500">
-                vs {upcoming.opponent} · win your last match, or draw it without it being your second draw on the bounce, and you keep your spot. Two draws in a row loses it, and the count starts again once you play back in.
-                Half tags show where a player&apos;s record is strongest (games 1–3 vs 4–6).
-              </p>
+              <p className="text-sm text-slate-600">For {upcoming.opponent}, from recent form.</p>
             </div>
-            <span className="chip border border-slate-200 bg-slate-50 text-slate-500">Just a suggestion</span>
           </div>
           <div className="mt-3 flex flex-col gap-2">
             {suggestion.picks.map((p) => (
@@ -326,16 +291,23 @@ export default async function FixturesPage({
               </div>
             ))}
           </div>
+          <details className="mt-1 text-sm text-slate-600">
+            <summary>How this is picked</summary>
+            <p>
+              Win your last match, or draw it without it being your second draw on the bounce, and you keep your spot.
+              Two draws in a row loses it, and the count starts again once you play back in. Half tags show where a
+              player&apos;s record is strongest (games 1–3 or 4–6). It is only a suggestion.
+            </p>
+          </details>
         </section>
       )}
 
       <details className="card">
         <summary className="text-lg font-semibold cursor-pointer select-none flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-lg font-bold text-emerald-700">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent-50 text-lg font-bold text-accent-700">
             +
           </span>
           <span>Add fixture</span>
-          <span className="ml-auto text-xs font-normal text-slate-500">tap to expand</span>
         </summary>
         <div className="mt-3">
           <CreateFixtureForm seasons={uniqueSeasons} defaultSeasonId={defaultSeasonId} />
@@ -344,7 +316,7 @@ export default async function FixturesPage({
 
       <details open className="card">
         <summary className="cursor-pointer select-none flex items-center gap-2">
-          <span className="text-lg font-semibold">Upcoming &amp; in progress</span>
+          <span className="text-lg font-semibold">Upcoming</span>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
             {activeFixtures.length}
           </span>

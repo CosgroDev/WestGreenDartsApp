@@ -54,7 +54,7 @@ export function LeagueSnapshot() {
       <p className="mt-1 text-sm text-slate-600">{TARGET_LEAGUE}</p>
       {context && (
         <>
-          <p className="mt-3 text-lg font-bold text-emerald-800">
+          <p className="mt-3 text-lg font-bold text-accent-800">
             West Green · {context.targetPosition}{ordinal(context.targetPosition)} · {context.targetPoints} points
           </p>
           <div className="mt-3 overflow-x-auto">
@@ -65,7 +65,7 @@ export function LeagueSnapshot() {
               </thead>
               <tbody>
                 {context.standings.map(row => (
-                  <tr key={row.teamId} aria-current={row.target ? "true" : undefined} className={row.target ? "bg-emerald-50 font-bold text-emerald-900" : "border-b border-slate-200 text-slate-800"}>
+                  <tr key={row.teamId} aria-current={row.target ? "true" : undefined} className={row.target ? "bg-accent-50 font-bold text-accent-900" : "border-b border-slate-200 text-slate-800"}>
                     <td className="px-2 py-3">{row.position}</td>
                     <th scope="row" className="px-2 py-3 text-left ">{row.team}</th>
                     <td className="px-2 py-3 text-right tabular-nums">{row.points}</td>
@@ -82,8 +82,8 @@ export function LeagueSnapshot() {
         {context ? stale ? "This table is over ten minutes old. Showing the last retrieved result while the source refreshes." : "Refresh failed. Showing the last retrieved table." : "The live league table is temporarily unavailable. Please try again."}
       </p>}
       {!context && !failed && <p role="status" className="mt-3 text-sm text-slate-600">Loading live standings…</p>}
-      <Link href="/league-insights" className="mt-3 mr-4 inline-block text-sm font-semibold text-emerald-800 underline">League insights →</Link>
-      <a href={LEAGUE_SOURCE} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-emerald-800 underline">View full league table ↗</a>
+      <Link href="/league-insights" className="tap-link mr-4 text-sm font-semibold text-accent-800 underline">League insights →</Link>
+      <a href={LEAGUE_SOURCE} target="_blank" rel="noopener noreferrer" className="tap-link text-sm text-accent-800 underline">View full league table ↗</a>
     </section>
   );
 }

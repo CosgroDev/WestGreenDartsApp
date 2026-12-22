@@ -12,7 +12,7 @@ export default async function SeasonsPage({ searchParams }: { searchParams?: Pro
   return (
     <main className="flex flex-col gap-4">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Seasons</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">Seasons</p>
         <h1 className="text-2xl font-bold">Manage Seasons</h1>
       </header>
       <ActionError code={actionError} />
@@ -30,17 +30,17 @@ export default async function SeasonsPage({ searchParams }: { searchParams?: Pro
               type="text"
               required
               pattern="^[0-9]{2}/[0-9]{2}$"
-              className="rounded-md border border-slate-300 px-3 py-2"
+              className="input w-full"
               placeholder="25/26"
             />
           </div>
-          <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" name="is_current" className="h-4 w-4" />
+          <label className="flex min-h-[44px] items-center gap-3 text-base text-slate-700">
+            <input type="checkbox" name="is_current" className="h-5 w-5 shrink-0" />
             Set as current
           </label>
           <button
             type="submit"
-            className="self-start rounded-md bg-emerald-600 px-4 py-2 text-white font-semibold hover:bg-emerald-700"
+            className="btn-primary w-full"
           >
             Save season
           </button>
@@ -59,7 +59,7 @@ export default async function SeasonsPage({ searchParams }: { searchParams?: Pro
               >
                 <div>
                   <p className="font-semibold">{s.name}</p>
-                  {s.is_current && <p className="text-sm text-emerald-700">Current</p>}
+                  {s.is_current && <p className="text-sm text-accent-700">Current</p>}
                 </div>
                 {!s.is_current && (
                   <form
@@ -70,7 +70,7 @@ export default async function SeasonsPage({ searchParams }: { searchParams?: Pro
                   >
                     <button
                       type="submit"
-                      className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-emerald-200"
+                      className="btn-secondary text-sm"
                     >
                       Set current
                     </button>

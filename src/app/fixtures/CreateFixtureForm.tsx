@@ -38,7 +38,7 @@ export function CreateFixtureForm({ seasons, defaultSeasonId }: { seasons: Seaso
         <select
           id="season"
           name="seasonId"
-          className="rounded-md border border-slate-300 px-3 py-2"
+          className="input w-full"
           defaultValue={defaultSeasonId}
           required
         >
@@ -63,12 +63,12 @@ export function CreateFixtureForm({ seasons, defaultSeasonId }: { seasons: Seaso
           type="datetime-local"
           required
           defaultValue={new Date().toISOString().slice(0, 16)}
-          className="rounded-md border border-slate-300 px-3 py-2"
+          className="input w-full"
         />
       </div>
 
-      <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-        <input type="checkbox" name="home" className="h-4 w-4" />
+      <label className="flex min-h-[44px] items-center gap-3 text-base text-slate-700">
+        <input type="checkbox" name="home" className="h-5 w-5 shrink-0" />
         Home fixture
       </label>
 
@@ -81,7 +81,7 @@ export function CreateFixtureForm({ seasons, defaultSeasonId }: { seasons: Seaso
           name="opponent"
           type="text"
           required
-          className="rounded-md border border-slate-300 px-3 py-2"
+          className="input w-full"
           placeholder="Opponent team name"
         />
       </div>
@@ -94,7 +94,7 @@ export function CreateFixtureForm({ seasons, defaultSeasonId }: { seasons: Seaso
           id="venue"
           name="venue"
           type="text"
-          className="rounded-md border border-slate-300 px-3 py-2"
+          className="input w-full"
           placeholder="Venue"
         />
       </div>
@@ -106,7 +106,7 @@ export function CreateFixtureForm({ seasons, defaultSeasonId }: { seasons: Seaso
         <textarea
           id="notes"
           name="notes"
-          className="rounded-md border border-slate-300 px-3 py-2"
+          className="input w-full"
           rows={2}
           placeholder="Any extra info"
         />
@@ -117,7 +117,7 @@ export function CreateFixtureForm({ seasons, defaultSeasonId }: { seasons: Seaso
 
       <button
         type="submit"
-        className="self-start rounded-md bg-emerald-600 px-4 py-2 text-white font-semibold hover:bg-emerald-700"
+        className="btn-primary w-full"
       >
         Save fixture
       </button>

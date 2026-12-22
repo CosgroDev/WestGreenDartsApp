@@ -105,10 +105,10 @@ export function KillerClient() {
               </button>
             )}
             <Link
-              href="/dashboard"
-              className="text-xs text-slate-500 border border-slate-200 rounded px-2 py-1 hover:bg-slate-50"
+              href="/practice"
+              className="btn-secondary text-sm"
             >
-              ← Dashboard
+              ← Practice
             </Link>
           </div>
         </div>

@@ -81,8 +81,8 @@ export default function PinPage() {
         </button>
         <button
           type="button"
-          className="keypad-key bg-emerald-600 text-white"
-          style={{ borderColor: "rgba(18,184,134,0.6)" }}
+          className="keypad-key bg-accent-600 text-on-accent"
+          style={{ borderColor: "rgb(var(--c-accent-700) / 0.6)" }}
           onClick={() => submit(pin)}
           disabled={pending || !pin.length}
           aria-label="Unlock"

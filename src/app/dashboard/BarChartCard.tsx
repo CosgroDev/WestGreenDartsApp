@@ -20,7 +20,7 @@ type Props = {
   suffix?: string;
 };
 
-export function BarChartCard({ title, subtitle, data, color = "#12b886", suffix = "" }: Props) {
+export function BarChartCard({ title, subtitle, data, color = "rgb(var(--c-accent-700))", suffix = "" }: Props) {
   return (
     <div className="card">
       <h3 className="text-lg font-semibold">{title}</h3>
@@ -28,22 +28,22 @@ export function BarChartCard({ title, subtitle, data, color = "#12b886", suffix 
       <div style={{ width: "100%", height: 220 }} className={subtitle ? "" : "mt-2"}>
         <ResponsiveContainer>
           <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#243756" vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: "#93a5c4", fontSize: 12 }} stroke="#33476b" />
-            <YAxis tick={{ fill: "#93a5c4", fontSize: 12 }} stroke="#33476b" width={36} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-slate-200))" vertical={false} />
+            <XAxis dataKey="label" tick={{ fill: "rgb(var(--c-slate-500))", fontSize: 12 }} stroke="rgb(var(--c-slate-300))" />
+            <YAxis tick={{ fill: "rgb(var(--c-slate-500))", fontSize: 12 }} stroke="rgb(var(--c-slate-300))" width={36} />
             <Tooltip
-              cursor={{ fill: "rgba(36, 55, 86, 0.4)" }}
+              cursor={{ fill: "rgb(var(--c-slate-200) / 0.4)" }}
               formatter={(value) => [`${value ?? 0}${suffix}`, title]}
               contentStyle={{
-                background: "#13223b",
-                border: "1px solid #4a648f",
+                background: "rgb(var(--c-raised))",
+                border: "1px solid rgb(var(--c-slate-300))",
                 borderRadius: 12,
                 padding: "10px 14px",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.5)",
-                color: "#e8eef7"
+                boxShadow: "0 8px 24px rgb(0 0 0 / var(--shadow))",
+                color: "rgb(var(--c-slate-800))"
               }}
-              labelStyle={{ color: "#ffffff", fontWeight: 700, fontSize: 14, marginBottom: 4 }}
-              itemStyle={{ color: "#e8eef7", fontWeight: 600, fontSize: 13, padding: 0 }}
+              labelStyle={{ color: "rgb(var(--c-slate-900))", fontWeight: 700, fontSize: 14, marginBottom: 4 }}
+              itemStyle={{ color: "rgb(var(--c-slate-800))", fontWeight: 600, fontSize: 13, padding: 0 }}
             />
             <Bar dataKey="value" radius={[8, 8, 0, 0]}>
               {data.map((_, i) => (
