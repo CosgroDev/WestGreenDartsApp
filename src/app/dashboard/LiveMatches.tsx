@@ -141,7 +141,7 @@ function SidePanel({ side, throwing, tone }: { side: LiveSide; throwing: boolean
       <div className="mt-2 flex items-center justify-center gap-1.5" aria-label={`${side.legs} legs won`}>
         {[0, 1].map((i) => <span key={i} className={`leg-dot ${i < side.legs ? "won" : ""}`} />)}
       </div>
-      <p className={`mt-1 text-[10px] font-bold uppercase tracking-widest ${throwing ? "text-accent-700" : "text-transparent"}`}>
+      <p className={`mt-1 text-xs font-bold uppercase tracking-widest ${throwing ? "text-accent-700" : "text-transparent"}`}>
         ● Throwing
       </p>
       <p className="mt-1 text-xs text-slate-500 tabular-nums">

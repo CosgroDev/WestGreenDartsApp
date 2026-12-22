@@ -158,13 +158,13 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
         <div className="card flex flex-col gap-2">
           <a
             href="/practice/doubles"
-            className="rounded-md bg-accent-600 px-4 py-3 text-center text-on-accent font-semibold hover:bg-accent-hover"
+            className="btn-primary w-full"
           >
             Play again
           </a>
           <a
             href="/practice"
-            className="rounded-md border border-slate-300 px-4 py-2 text-center text-sm text-slate-700 hover:border-slate-400"
+            className="btn-secondary text-sm"
           >
             Back to Practice
           </a>
@@ -190,30 +190,30 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
   return (
     <div className="card flex flex-col gap-3">
       {/* Header / end game */}
-      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
         <div>
           <p className="text-xs text-slate-500">Doubles Switch</p>
           <p className="text-sm font-semibold text-slate-800">{players.length} players</p>
         </div>
         {confirmEnd ? (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={endGame}
               disabled={pending}
-              className="rounded-md bg-accent-600 px-3 py-1.5 text-xs font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
+              className="btn-primary disabled:opacity-50"
             >
               End & show winner
             </button>
             <button
               onClick={quit}
               disabled={pending}
-              className="rounded-md bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-300 disabled:opacity-50"
+              className="btn-secondary text-sm disabled:opacity-50"
             >
               Quit
             </button>
             <button
               onClick={() => setConfirmEnd(false)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+              className="btn-secondary text-sm"
             >
               Cancel
             </button>
@@ -221,7 +221,7 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
         ) : (
           <button
             onClick={() => setConfirmEnd(true)}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-400"
+            className="btn-secondary text-sm"
           >
             End game
           </button>
@@ -255,7 +255,7 @@ export default function DoublesGameClient({ sessionId }: { sessionId: string }) 
                 }`}
               >
                 Dart {i + 1}
-                <div className="text-[11px] font-normal">
+                <div className="text-xs font-normal">
                   {state === "miss" ? "missed" : state === "active" ? "throwing" : "—"}
                 </div>
               </div>

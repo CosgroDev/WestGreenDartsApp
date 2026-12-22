@@ -99,3 +99,12 @@ When changing a payload, change the description of it in the matching system pro
 - `npm test` — Jest unit tests for the pure logic and data aggregators.
 - `npm run test:database` — migrations and scoring RPCs against a real Postgres engine (PGlite).
 - `scripts/verify-performance.mjs` — browser check of the scoring screens against a local adapter, run manually.
+
+## Mobile rules
+
+Most people use the app on a phone. Every page must meet these, and `npm run test:smoke` checks them (`scripts/lib/mobileChecks.mjs`) on a 320px and a 390px phone, with contrast checked in every colour scheme:
+
+- No sideways scrolling. Controls are at least 44px, form text at least 16px (iPhones zoom in on anything smaller) and other text at least 12px.
+- Use the shared classes in `globals.css`: `btn-primary`, `btn-secondary`, `btn-danger`, `btn-danger-fill`, `input` and `tap-link`. They carry the sizes.
+- The league and practice scorers share `.play-layout` and `ScoreKeypad`, and show every control without scrolling at seven phone sizes. The 121 scorer has its own layout, checked by `scripts/verify-performance.mjs`; sideways or with a keyboard open its controls can be under 44px.
+- Dashboard sections are tabs (`src/components/Tabs.tsx`); the open tab is in the address as `?tab=`. Add a new page to the list in `scripts/smoke.mjs`.

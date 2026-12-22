@@ -81,7 +81,7 @@ export function SegmentKeypad({ onSelect, label }: { onSelect: (seg: string) => 
             }`}
           >
             <span className="text-xl font-black">{opt.label}</span>
-            <span className="text-[10px] font-medium opacity-70">{opt.sub}</span>
+            <span className="text-xs font-medium opacity-70">{opt.sub}</span>
           </button>
         ))}
         <button
@@ -89,14 +89,14 @@ export function SegmentKeypad({ onSelect, label }: { onSelect: (seg: string) => 
           className={`${btnBase} flex-col h-14 bg-amber-100 text-amber-800 border-2 border-amber-200`}
         >
           <span className="text-xl font-black">25</span>
-          <span className="text-[10px] font-medium opacity-70">outer bull</span>
+          <span className="text-xs font-medium opacity-70">outer bull</span>
         </button>
         <button
           onClick={() => handleNumber("BULL")}
           className={`${btnBase} flex-col h-14 bg-red-100 text-red-800 border-2 border-red-200`}
         >
           <span className="text-xl font-black">BULL</span>
-          <span className="text-[10px] font-medium opacity-70">bullseye</span>
+          <span className="text-xs font-medium opacity-70">bullseye</span>
         </button>
       </div>
 
@@ -175,13 +175,13 @@ export function PlayerList({
                 <div className="flex gap-1 ml-2">
                   <button
                     onClick={() => onUpdate(adjustLives(game, p.id, -1))}
-                    className="w-7 h-7 rounded bg-red-100 text-red-700 font-bold text-sm flex items-center justify-center active:scale-90"
+                    className="h-11 w-11 rounded-lg bg-red-100 text-red-700 font-bold text-sm flex items-center justify-center active:scale-90"
                   >
                     −
                   </button>
                   <button
                     onClick={() => onUpdate(adjustLives(game, p.id, +1))}
-                    className="w-7 h-7 rounded bg-accent-100 text-accent-700 font-bold text-sm flex items-center justify-center active:scale-90"
+                    className="h-11 w-11 rounded-lg bg-accent-100 text-accent-700 font-bold text-sm flex items-center justify-center active:scale-90"
                   >
                     +
                   </button>

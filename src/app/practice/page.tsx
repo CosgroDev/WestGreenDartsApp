@@ -5,6 +5,8 @@ import { getPlayers } from "@/data/players";
 import { StatBar } from "@/components/StatBar";
 import { createPracticeSessionAction } from "./actions";
 
+const SESSION_STATUS: Record<string, string> = { in_progress: "in progress", completed: "finished", cancelled: "cancelled" };
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -58,6 +60,16 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
             </div>
             <span className="text-blue-700 font-semibold text-sm">Play →</span>
           </Link>
+          <Link
+            href="/pub-games/killer"
+            className="flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-3 hover:bg-amber-100"
+          >
+            <div>
+              <p className="font-semibold text-amber-900">Killer</p>
+              <p className="text-xs text-amber-600 mt-0.5">Pub game for two or more players</p>
+            </div>
+            <span className="text-amber-700 font-semibold text-sm">Play →</span>
+          </Link>
         </div>
       </section>
 
@@ -68,7 +80,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
             <label className="text-sm text-slate-700" htmlFor="playerA">
               Player A (WGD)
             </label>
-            <select id="playerA" name="playerA" className="rounded-md border border-slate-300 px-3 py-2">
+            <select id="playerA" name="playerA" className="input w-full">
               <option value="">Select player</option>
               {players.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -81,7 +93,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
             <label className="text-sm text-slate-700" htmlFor="playerB">
               Player B (WGD)
             </label>
-            <select id="playerB" name="playerB" className="rounded-md border border-slate-300 px-3 py-2">
+            <select id="playerB" name="playerB" className="input w-full">
               <option value="">Select player</option>
               {players.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -94,7 +106,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
             <label className="text-sm text-slate-700" htmlFor="startScore">
               Start score
             </label>
-            <select id="startScore" name="startScore" className="rounded-md border border-slate-300 px-3 py-2" defaultValue="501">
+            <select id="startScore" name="startScore" className="input w-full" defaultValue="501">
               <option value="301">301</option>
               <option value="501">501</option>
               <option value="701">701</option>
@@ -127,7 +139,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
           </div>
           <button
             type="submit"
-            className="rounded-md bg-accent-600 px-4 py-3 text-on-accent font-semibold hover:bg-accent-hover w-full sm:col-span-2"
+            className="btn-primary w-full sm:col-span-2"
           >
             Start practice
           </button>
@@ -207,12 +219,12 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
                     {s.player_a_name || "Player A"} vs {s.player_b_name || "Player B"}
                   </span>
                   <span className="text-slate-500 text-xs mt-0.5">
-                    {s.start_score} · {s.legs_to_play} leg{s.legs_to_play !== 1 ? "s" : ""} · {s.status}
+                    {s.start_score} · {s.legs_to_play} leg{s.legs_to_play !== 1 ? "s" : ""} · {SESSION_STATUS[s.status] ?? s.status}
                   </span>
                 </div>
                 <Link
                   href={`/practice/scoring?session=${s.id}`}
-                  className="rounded-md bg-accent-600 px-4 py-2 text-sm text-on-accent font-semibold hover:bg-accent-hover"
+                  className="btn-primary"
                 >
                   Open
                 </Link>

@@ -52,8 +52,8 @@ export function Leaderboard({ players, formByPlayer, seasonId, performance, aura
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor="leaderboard-ranking" className="text-sm font-semibold">Rank by</label>
-        <select id="leaderboard-ranking" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        <label htmlFor="leaderboard-ranking" className="shrink-0 text-sm font-semibold">Rank by</label>
+        <select id="leaderboard-ranking" className="input w-full"
           value={ranking} onChange={e => setRanking(e.target.value as "performance" | "wins")}>
           <option value="performance">Overall performance</option><option value="wins">Leg win %</option>
         </select>
@@ -103,11 +103,11 @@ export function Leaderboard({ players, formByPlayer, seasonId, performance, aura
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-base font-semibold">{p.name}</span>
-                  {!rating.qualified && <span className="block text-[11px] text-slate-500">Provisional</span>}
+                  {!rating.qualified && <span className="block text-xs text-slate-500">Provisional</span>}
                 </span>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
                   <FormPills form={formByPlayer[p.player_id] ?? []} />
-                  <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-200" title="AI player insights inside">
+                  <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200" title="AI player insights inside">
                     ✨ AI
                   </span>
                   <span className={`text-xs text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden>
@@ -151,7 +151,7 @@ export function Leaderboard({ players, formByPlayer, seasonId, performance, aura
                 <PerformanceBreakdown rating={rating} />
 
                 <div className="border-t border-slate-200 pt-3">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Game by game
                   </p>
                   {loadingId === p.player_id && !log ? (
@@ -180,7 +180,7 @@ function HeadlineStat({ label, value, tone }: { label: string; value: string; to
   return (
     <span className="flex flex-col rounded-xl bg-slate-100 px-2 py-2 text-center">
       <span className={`text-lg font-bold tabular-nums ${tone ?? "text-slate-900"}`}>{value}</span>
-      <span className="text-[11px] text-slate-500">{label}</span>
+      <span className="text-xs text-slate-500">{label}</span>
     </span>
   );
 }
@@ -230,16 +230,16 @@ function GameCard({ game, fieldAvg }: { game: PlayerGameStat; fieldAvg: number |
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-slate-800">vs {game.opponent}</p>
-          {dateLabel && <p className="text-[11px] text-slate-400">{dateLabel}</p>}
+          {dateLabel && <p className="text-xs text-slate-400">{dateLabel}</p>}
         </div>
         <span className="flex shrink-0 items-center gap-1.5">
           {difficulty && (
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${DIFFICULTY_TONE[difficulty]}`}>
+            <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${DIFFICULTY_TONE[difficulty]}`}>
               {DIFFICULTY_LABEL[difficulty]}
             </span>
           )}
           <span
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+            className={`rounded-full px-2.5 py-1 text-xs font-bold ${
               game.won ? "bg-emerald-100 text-emerald-700" : "bg-red-50 text-red-600"
             }`}
           >
@@ -248,7 +248,7 @@ function GameCard({ game, fieldAvg }: { game: PlayerGameStat; fieldAvg: number |
         </span>
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
         <Stat label="3DA" value={game.three_dart_avg !== null ? game.three_dart_avg.toFixed(1) : "–"} />
         <Stat label="First 9" value={game.first_nine_avg !== null ? game.first_nine_avg.toFixed(1) : "–"} />
         <Stat label="Darts" value={game.darts_thrown !== null ? String(game.darts_thrown) : "–"} />
@@ -268,22 +268,22 @@ function GameCard({ game, fieldAvg }: { game: PlayerGameStat; fieldAvg: number |
       {(game.one_eighty > 0 || game.hundred_forty_plus > 0 || game.hundred_plus > 0 || game.twenty_six > 0) && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {game.one_eighty > 0 && (
-            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
               {game.one_eighty} × 180
             </span>
           )}
           {game.hundred_forty_plus > 0 && (
-            <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-700">
+            <span className="rounded-full bg-purple-50 px-2 py-0.5 text-xs font-semibold text-purple-700">
               {game.hundred_forty_plus} × 140+
             </span>
           )}
           {game.hundred_plus > 0 && (
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
               {game.hundred_plus} × 100+
             </span>
           )}
           {game.twenty_six > 0 && (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
               {game.twenty_six} × 26
             </span>
           )}

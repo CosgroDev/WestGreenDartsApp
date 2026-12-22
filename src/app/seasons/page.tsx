@@ -30,17 +30,17 @@ export default async function SeasonsPage({ searchParams }: { searchParams?: Pro
               type="text"
               required
               pattern="^[0-9]{2}/[0-9]{2}$"
-              className="rounded-md border border-slate-300 px-3 py-2"
+              className="input w-full"
               placeholder="25/26"
             />
           </div>
-          <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" name="is_current" className="h-4 w-4" />
+          <label className="flex min-h-[44px] items-center gap-3 text-base text-slate-700">
+            <input type="checkbox" name="is_current" className="h-5 w-5 shrink-0" />
             Set as current
           </label>
           <button
             type="submit"
-            className="self-start rounded-md bg-accent-600 px-4 py-2 text-on-accent font-semibold hover:bg-accent-hover"
+            className="btn-primary w-full"
           >
             Save season
           </button>
@@ -70,7 +70,7 @@ export default async function SeasonsPage({ searchParams }: { searchParams?: Pro
                   >
                     <button
                       type="submit"
-                      className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
+                      className="btn-secondary text-sm"
                     >
                       Set current
                     </button>

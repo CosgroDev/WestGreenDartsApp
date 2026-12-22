@@ -21,7 +21,7 @@ type KeypadProps = {
   onEnter: () => void;
 };
 
-/** The numeric keypad of the league scoring screen. */
+/** The numeric keypad of the league and practice scoring screens. */
 export function ScoreKeypad({ keyClass, disabled, onDigit, onDelete, onEnter }: KeypadProps) {
   return (
     <div className={`grid grid-cols-3 ${keyClass ? "gap-2" : "play-keys gap-1.5"}`}>
@@ -85,7 +85,7 @@ export function CheckoutDartsPrompt({ score, keyClass, disabled, onDarts, onCanc
       </div>
       <button
         type="button"
-        className="text-sm font-semibold text-red-600 underline"
+        className="tap-link text-sm font-semibold text-red-600 underline"
         disabled={disabled}
         onClick={onCancel}
       >

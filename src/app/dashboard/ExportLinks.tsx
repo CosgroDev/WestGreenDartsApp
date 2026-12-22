@@ -40,7 +40,7 @@ export function ExportLinks({ seasons, fixtures, currentSeasonId }: Props) {
           <select
             value={seasonId}
             onChange={(e) => setSeasonId(e.target.value)}
-            className="rounded-md border border-slate-300 px-2 py-1"
+            className="input w-full"
           >
             <option value="">All seasons</option>
             {seasons.map((s) => (
@@ -55,7 +55,7 @@ export function ExportLinks({ seasons, fixtures, currentSeasonId }: Props) {
           <select
             value={fixtureId}
             onChange={(e) => setFixtureId(e.target.value)}
-            className="rounded-md border border-slate-300 px-2 py-1"
+            className="input w-full"
           >
             <option value="">All fixtures</option>
             {fixtures.map((f) => (
@@ -70,7 +70,7 @@ export function ExportLinks({ seasons, fixtures, currentSeasonId }: Props) {
           <select
             value={format}
             onChange={(e) => setFormat(e.target.value as "csv" | "json")}
-            className="rounded-md border border-slate-300 px-2 py-1"
+            className="input w-full"
           >
             <option value="csv">CSV</option>
             <option value="json">JSON</option>
@@ -79,13 +79,13 @@ export function ExportLinks({ seasons, fixtures, currentSeasonId }: Props) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <a className="text-accent-700 underline" href={eventsUrl}>
+        <a className="tap-link text-accent-700 underline" href={eventsUrl}>
           Download scoring events
         </a>
-        <a className="text-accent-700 underline" href={fixturesUrl}>
+        <a className="tap-link text-accent-700 underline" href={fixturesUrl}>
           Download fixtures
         </a>
-        <a className="text-accent-700 underline" href={playerStatsUrl}>
+        <a className="tap-link text-accent-700 underline" href={playerStatsUrl}>
           Download player stats
         </a>
       </div>

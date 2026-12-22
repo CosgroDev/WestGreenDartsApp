@@ -132,7 +132,8 @@ export default function Game121Client({ sessionId }: { sessionId: string }) {
   );
   return <main ref={viewport} className={styles.viewport}><div className={`${styles.shell} ${styles.live}`}>
     <header className={styles.header}>
-      <div><Link href="/practice/121" className={styles.back}>‹ 121 Challenge</Link><p className={styles.muted} role={resultText?"status":undefined} title={resultText||name}>{resultText||name}</p></div>
+      <Link href="/practice/121" className={styles.backButton} aria-label="‹ 121 Challenge">‹</Link>
+      <div className={styles.title}><p className={styles.back}>121 Challenge</p><p className={styles.muted} role={resultText?"status":undefined} title={resultText||name}>{resultText||name}</p></div>
       <button type="button" className={styles.secondary} disabled={locked || confirmation !== null} onClick={()=>setConfirmAbandon(true)}>End game</button>
     </header>
     {confirmAbandon ? <section className={`${styles.panel} ${styles.pausePanel}`} aria-label="End game confirmation">

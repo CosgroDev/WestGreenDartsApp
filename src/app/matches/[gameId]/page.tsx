@@ -71,7 +71,7 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
       <header className="flex items-center gap-3">
         <Link
           href={`/fixtures/${match.fixtureId}`}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
           aria-label="Back to fixture"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -110,31 +110,31 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
         <h2 className="text-lg font-semibold mb-3">The numbers</h2>
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-slate-50 px-3 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">3DA</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">3DA</p>
             <p className="mt-1 text-xl font-bold">{match.threeDartAvg !== null ? match.threeDartAvg.toFixed(1) : "–"}</p>
           </div>
           <div className="rounded-xl bg-slate-50 px-3 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">First 9</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">First 9</p>
             <p className="mt-1 text-xl font-bold">{match.firstNineAvg !== null ? match.firstNineAvg.toFixed(1) : "–"}</p>
           </div>
           <div className="rounded-xl bg-slate-50 px-3 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Checkout</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Checkout</p>
             <p className="mt-1 text-xl font-bold">
               {match.checkoutAttempts > 0 ? `${match.checkoutHits}/${match.checkoutAttempts}` : "–"}
             </p>
           </div>
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">High finish</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">High finish</p>
             <p className="mt-1 text-xl font-bold text-amber-700">{match.highFinish ?? "–"}</p>
           </div>
           <div className="rounded-xl bg-slate-50 px-3 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Best leg</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Best leg</p>
             <p className="mt-1 text-xl font-bold">
               {match.bestLegDarts !== null ? `${match.bestLegDarts} darts` : "–"}
             </p>
           </div>
           <div className="rounded-xl bg-slate-50 px-3 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Busts</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Busts</p>
             <p className={`mt-1 text-xl font-bold ${match.busts > 0 ? "text-red-600" : ""}`}>{match.busts}</p>
           </div>
         </div>
@@ -172,7 +172,7 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
           </p>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-slate-500">
+              <tr className="text-xs uppercase tracking-wide text-slate-500">
                 <th className="pb-1 text-left font-semibold">{match.westPlayerName}</th>
                 <th className="pb-1 text-center font-semibold" aria-label="Statistic" />
                 <th className="pb-1 text-right font-semibold">{match.opponentPlayer}</th>
@@ -189,7 +189,7 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
             </tbody>
           </table>
           {opp.legsWithVisits < match.legs.length && (
-            <p className="mt-2 text-[11px] text-slate-500">
+            <p className="mt-2 text-xs text-slate-500">
               Opponent visits were recorded for {opp.legsWithVisits} of {match.legs.length} legs; this table compares those legs only.
             </p>
           )}
@@ -229,8 +229,8 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
                       title={v.isBust ? `Bust — stayed on ${v.remainingAfter}` : v.isCheckout ? `Checkout: ${v.score}` : `${v.remainingAfter} left`}
                     >
                       {v.score}
-                      {v.isBust && <span className="ml-1 text-[10px]">✕</span>}
-                      {v.isCheckout && <span className="ml-1 text-[10px]">🎯</span>}
+                      {v.isBust && <span className="ml-1 text-xs">✕</span>}
+                      {v.isCheckout && <span className="ml-1 text-xs">🎯</span>}
                     </span>
                   ))}
                 </div>
@@ -256,8 +256,8 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
                         title={v.isBust ? `Bust — stayed on ${v.remainingAfter}` : v.isCheckout ? `Checkout: ${v.score}` : `${v.remainingAfter} left`}
                       >
                         {v.score}
-                        {v.isBust && <span className="ml-1 text-[10px]">✕</span>}
-                        {v.isCheckout && <span className="ml-1 text-[10px]">🎯</span>}
+                        {v.isBust && <span className="ml-1 text-xs">✕</span>}
+                        {v.isCheckout && <span className="ml-1 text-xs">🎯</span>}
                       </span>
                     ))}
                   </div>
@@ -266,7 +266,7 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
             </div>
           ))}
         </div>
-        <p className="mt-2 text-[11px] text-slate-500">
+        <p className="mt-2 text-xs text-slate-500">
           {match.westPlayerName}&apos;s visits first, then {match.opponentPlayer}&apos;s where they were recorded. 🎯 checkout · ✕ bust
         </p>
       </section>
@@ -331,7 +331,7 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
           initialReview={aiReview.review}
         />
         {aiReview.reviewAt && (
-          <p className="mt-3 text-[11px] text-slate-400">
+          <p className="mt-3 text-xs text-slate-400">
             Saved {new Date(aiReview.reviewAt).toLocaleDateString()}
           </p>
         )}

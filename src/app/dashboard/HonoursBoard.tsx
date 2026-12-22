@@ -23,7 +23,6 @@ export function HonoursBoard({ players, seasonName }: { players: PlayerCard[]; s
                 </p>
               </div>
               <p className="shrink-0 text-xl font-bold tabular-nums text-slate-900">{honour.value}</p>
-              <span className="text-xs text-slate-400 transition-transform group-open:rotate-180" aria-hidden>▾</span>
             </summary>
             <div className="mt-2 space-y-2 border-t border-slate-300 pt-2 text-sm">
               {honour.leaders.map(({ player, evidence }) => (

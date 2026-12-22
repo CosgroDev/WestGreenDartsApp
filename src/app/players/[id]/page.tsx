@@ -19,15 +19,15 @@ export default async function PlayerEditPage({ params: paramsPromise, searchPara
       <header className="card flex items-center gap-2">
         <Link
           href="/players"
-          className="inline-flex items-center justify-center rounded-full bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-200"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-800 hover:bg-slate-200"
           aria-label="Back to players"
           title="Back to players"
         >
           ←
         </Link>
-        <div>
+        <div className="min-w-0">
           <p className="text-sm text-slate-600">Edit player</p>
-          <h1 className="text-2xl font-semibold">{player.name}</h1>
+          <h1 className="break-words text-2xl font-semibold">{player.name}</h1>
         </div>
       </header>
       <ActionError code={actionError} />
@@ -43,7 +43,7 @@ export default async function PlayerEditPage({ params: paramsPromise, searchPara
               type="text"
               defaultValue={player.name}
               required
-              className="rounded-md border border-slate-300 px-3 py-2"
+              className="input w-full"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -54,7 +54,7 @@ export default async function PlayerEditPage({ params: paramsPromise, searchPara
                 name="dart_model"
                 type="text"
                 defaultValue={player.dart_model || ""}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="input w-full"
                 placeholder="e.g. 21g Target"
               />
             </div>
@@ -65,7 +65,7 @@ export default async function PlayerEditPage({ params: paramsPromise, searchPara
                 name="stem_length"
                 type="text"
                 defaultValue={player.stem_length || ""}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="input w-full"
                 placeholder="e.g. Short"
               />
             </div>
@@ -76,25 +76,25 @@ export default async function PlayerEditPage({ params: paramsPromise, searchPara
                 name="flight_type"
                 type="text"
                 defaultValue={player.flight_type || ""}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="input w-full"
                 placeholder="e.g. Standard"
               />
             </div>
           </div>
-          <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" name="active" className="h-4 w-4" defaultChecked={player.active} />
+          <label className="flex min-h-[44px] items-center gap-3 text-base text-slate-700">
+            <input type="checkbox" name="active" className="h-5 w-5 shrink-0" defaultChecked={player.active} />
             Active
           </label>
           <div className="flex gap-2">
             <button
               type="submit"
-              className="rounded-md bg-accent-600 px-4 py-2 text-on-accent font-semibold hover:bg-accent-hover"
+              className="btn-primary"
             >
               Save
             </button>
             <Link
               href="/players"
-              className="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-accent-200"
+              className="btn-secondary text-sm"
             >
               Cancel
             </Link>
@@ -112,7 +112,7 @@ export default async function PlayerEditPage({ params: paramsPromise, searchPara
             title={`Delete ${player.name}?`}
             detail="This cannot be undone."
             confirmLabel="Delete player"
-            className="rounded-md bg-red-fill px-4 py-2 text-white font-semibold disabled:opacity-50"
+            className="btn-danger-fill"
             disabled={player.active}
           >
             Delete player

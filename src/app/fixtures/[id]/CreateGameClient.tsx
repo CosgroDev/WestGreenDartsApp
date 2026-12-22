@@ -28,7 +28,7 @@ export function CreateGameForm({ fixtureId, disable, players }: Props) {
           <select
             id="playerId"
             name="playerId"
-            className="rounded-md border border-slate-300 px-3 py-2"
+            className="input w-full"
             defaultValue=""
             disabled={disable}
             required
@@ -51,7 +51,7 @@ export function CreateGameForm({ fixtureId, disable, players }: Props) {
             name="opponent"
             type="text"
             required
-            className="rounded-md border border-slate-300 px-3 py-2"
+            className="input w-full"
             placeholder="Opponent name"
             disabled={disable}
           />
@@ -63,9 +63,9 @@ export function CreateGameForm({ fixtureId, disable, players }: Props) {
       <button
         type="submit"
         disabled={disable}
-        className="self-start rounded-md bg-accent-600 px-4 py-2 text-on-accent font-semibold hover:bg-accent-hover disabled:opacity-60"
+        className="btn-primary w-full disabled:opacity-60"
       >
-        Create game
+        Add game
       </button>
     </form>
   );

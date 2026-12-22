@@ -17,7 +17,7 @@ export default async function DoublesPage() {
           <p className="text-sm text-slate-600">Practice arena</p>
           <Link
             href="/practice"
-            className="rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-600 hover:border-slate-400 hover:text-slate-800"
+            className="btn-secondary text-sm"
           >
             ← Practice
           </Link>

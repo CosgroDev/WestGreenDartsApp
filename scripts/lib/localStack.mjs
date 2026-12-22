@@ -23,14 +23,19 @@ const RPC_PARAMETERS = {
   wgd_release_ai: ['p_key']
 };
 const TABLES = new Set(['players', 'seasons', 'fixtures', 'games', 'scoring_events', 'practice_sessions', 'practice_games',
-  'practice_events', 'game_121_sessions', 'game_121_turns', 'player_ai_insights']);
+  'practice_events', 'game_121_sessions', 'game_121_turns', 'player_ai_insights',
+  'doubles_practice_sessions', 'doubles_practice_players', 'doubles_practice_attempts', 'checkout_practice_sessions', 'checkout_practice_attempts']);
 const at = (row, path) => path.split('.').reduce((value, k) => value?.[k], row);
 const unquote = value => value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
 /** Whether a row passes one PostgREST filter, such as `eq.x`, `in.(a,b)`, `is.null` or `gte."2026-01-01T00:00:00Z"`. */
 function matches(row, column, filter) {
   const value = at(row, column);
   if (filter.startsWith('eq.')) return String(value) === unquote(filter.slice(3));
+  // Exact text in any case; wildcards are not implemented.
+  if (filter.startsWith('ilike.') && !/[%_\\*]/.test(filter)) return String(value).toLowerCase() === filter.slice(6).toLowerCase();
   if (filter.startsWith('in.(')) return filter.slice(4, -1).split(',').includes(String(value));
+  if (filter.startsWith('neq.')) return String(value) !== unquote(filter.slice(4));
+  if (filter === 'not.is.null') return value != null;
   if (filter === 'is.null') return value == null;
   if (filter.startsWith('gte.')) {
     if (value == null) return false;

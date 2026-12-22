@@ -75,7 +75,7 @@ body {
   justify-content: space-between;
   align-items: center;
   margin: -12px -12px 14px;
-  padding: 10px 14px;
+  padding: 8px 14px;
   padding-top: calc(10px + env(safe-area-inset-top));
   background: rgb(var(--c-bg) / 0.78);
   backdrop-filter: blur(14px);
@@ -93,6 +93,7 @@ body {
 
 .brand-link {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
   text-decoration: none;
@@ -138,7 +139,7 @@ body {
   align-items: center;
   gap: 3px;
   padding: 10px 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-dim);
   text-decoration: none;
@@ -161,6 +162,23 @@ body {
 /* ---------- Reusable controls ---------- */
 
 @layer components {
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-danger-fill,
+  .input {
+    min-height: 44px;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 disabled:opacity-50;
+  }
+  .btn-danger-fill {
+    @apply inline-flex items-center justify-center rounded-xl bg-red-fill px-4 py-2.5 font-semibold text-white disabled:opacity-50;
+  }
+  /* A text link with a full-height tap area. */
+  .tap-link {
+    @apply inline-flex min-h-[44px] items-center;
+  }
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-xl bg-accent-600 px-4 py-2.5 text-on-accent font-semibold transition active:scale-[0.98];
     box-shadow: 0 4px 18px rgb(var(--c-accent-600) / 0.35);
@@ -179,6 +197,62 @@ body {
     @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
   }
 }
+
+/* Every expandable heading: a full-height row with a chevron at the end. */
+summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+summary::-webkit-details-marker { display: none; }
+
+summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 auto;
+  border: solid rgb(var(--c-slate-500));
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+details[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+
+/* ---------- Page tabs ---------- */
+
+.tab-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgb(var(--c-slate-200));
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.tab {
+  min-height: 44px;
+  border-radius: 10px;
+  color: rgb(var(--c-slate-600));
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tab[aria-selected="true"] {
+  background: rgb(var(--c-accent-600));
+  color: rgb(var(--c-on-accent));
+}
+
+/* Below 16px, iPhones zoom the page when a field is focused. */
+.input { font-size: 16px; }
 
 input,
 select,

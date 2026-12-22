@@ -143,7 +143,7 @@ export function InsightsView() {
       <section className="card">
         <h2 className="text-lg font-semibold">Recent league results</h2>
         <ResultList results={data.results.slice(0, 20)} targetId={data.targetId} />
-        <a href={data.source} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-accent-800 underline">Open league source ↗</a>
+        <a href={data.source} target="_blank" rel="noopener noreferrer" className="tap-link text-sm text-accent-800 underline">Open league source ↗</a>
       </section>
     </>}
   </>;

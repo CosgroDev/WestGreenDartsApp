@@ -1,11 +1,13 @@
 import { ActionError } from "@/components/ActionError";
 import Link from "next/link";
 import { getPlayers } from "@/data/players";
-import { createPlayerAction, setPlayerActiveAction } from "./actions";
+import { createPlayerAction } from "./actions";
 
 export default async function PlayersPage({ searchParams: paramsPromise }: { searchParams?: Promise<{ error?: string; success?: string }> }) {
   const searchParams = await paramsPromise;
   const players = await getPlayers();
+  const active = players.filter((p) => p.active);
+  const inactive = players.filter((p) => !p.active);
   const error = searchParams?.error;
   const success = searchParams?.success;
 
@@ -18,8 +20,17 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
       </header>
       <ActionError code={error} />
 
-      <section className="card">
-        <h2 className="text-lg font-semibold mb-3">Add player</h2>
+      <section className="card !py-2">
+        {active.length ? (
+          <div className="divide-y divide-slate-200">{active.map((p) => <PlayerRow key={p.id} player={p} />)}</div>
+        ) : (
+          <p className="py-3 text-sm text-slate-600">No active players yet. Add one below.</p>
+        )}
+      </section>
+
+      <details className="card !py-2" open={Boolean(error)}>
+        <summary className="font-semibold">Add player</summary>
+        <div className="pb-3 pt-2">
         <form action={createPlayerAction} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <label className="text-sm text-slate-700" htmlFor="name">
@@ -30,114 +41,49 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
               name="name"
               type="text"
               required
-              className="rounded-md border border-slate-300 px-3 py-2"
+              className="input w-full"
               placeholder="Player name"
             />
           </div>
-          <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" name="active" defaultChecked className="h-4 w-4" />
+          <label className="flex min-h-[44px] items-center gap-3 text-base text-slate-700">
+            <input type="checkbox" name="active" defaultChecked className="h-5 w-5 shrink-0" />
             Active
           </label>
           <button
             type="submit"
-            className="self-start rounded-md bg-accent-600 px-4 py-2 text-on-accent font-semibold hover:bg-accent-hover"
+            className="btn-primary w-full"
           >
             Save player
           </button>
         </form>
-      </section>
+        </div>
+      </details>
 
-      <section className="card flex flex-col gap-4">
-        <details open className="border border-slate-200 rounded-md">
-          <summary className="px-3 py-2 text-sm font-semibold text-slate-800 cursor-pointer select-none">Active players</summary>
-          {!players.filter((p) => p.active).length ? (
-            <p className="text-sm text-slate-600 px-3 py-2">No active players.</p>
-          ) : (
-            <div className="flex flex-col divide-y divide-slate-200">
-              {players
-                .filter((p) => p.active)
-                .map((p) => (
-                  <div key={p.id} className="flex items-center justify-between px-3 py-2">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-accent-200 bg-accent-50 text-sm font-bold text-accent-700">
-                        {p.name
-                          .split(/\s+/)
-                          .slice(0, 2)
-                          .map((w: string) => w[0]?.toUpperCase())
-                          .join("")}
-                      </span>
-                      <p className="font-semibold">{p.name}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Link
-                        href={`/players/${p.id}`}
-                        className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
-                        aria-label={`Edit ${p.name}`}
-                      >
-                        Edit
-                      </Link>
-                      <form action={setPlayerActiveAction}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <input type="hidden" name="nextActive" value="false" />
-                        <button
-                          type="submit"
-                          className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
-                        >
-                          Deactivate
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          )}
+      {inactive.length > 0 && (
+        <details className="card !py-2">
+          <summary className="font-semibold">Inactive players ({inactive.length})</summary>
+          <div className="divide-y divide-slate-200">{inactive.map((p) => <PlayerRow key={p.id} player={p} />)}</div>
         </details>
-
-        <details className="border border-slate-200 rounded-md">
-          <summary className="px-3 py-2 text-sm font-semibold text-slate-800 cursor-pointer select-none">Inactive players</summary>
-          {!players.filter((p) => !p.active).length ? (
-            <p className="text-sm text-slate-600 px-3 py-2">No inactive players.</p>
-          ) : (
-            <div className="flex flex-col divide-y divide-slate-200">
-              {players
-                .filter((p) => !p.active)
-                .map((p) => (
-                  <div key={p.id} className="flex items-center justify-between px-3 py-2">
-                    <div className="flex items-center gap-3 opacity-60">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-slate-100 text-sm font-bold text-slate-600">
-                        {p.name
-                          .split(/\s+/)
-                          .slice(0, 2)
-                          .map((w: string) => w[0]?.toUpperCase())
-                          .join("")}
-                      </span>
-                      <p className="font-semibold">{p.name}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Link
-                        href={`/players/${p.id}`}
-                        className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
-                        aria-label={`Edit ${p.name}`}
-                      >
-                        Edit
-                      </Link>
-                      <form action={setPlayerActiveAction}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <input type="hidden" name="nextActive" value="true" />
-                        <button
-                          type="submit"
-                          className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
-                        >
-                          Activate
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          )}
-        </details>
-      </section>
+      )}
     </main>
+  );
+}
+
+/** One tap target per player: the whole row opens their page. */
+function PlayerRow({ player }: { player: { id: string; name: string; active: boolean } }) {
+  const initials = player.name.split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase()).join("");
+  return (
+    <Link href={`/players/${player.id}`} className="flex min-h-[60px] items-center gap-3 py-2" aria-label={`Edit ${player.name}`}>
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${
+          player.active ? "border-accent-200 bg-accent-50 text-accent-700" : "border-slate-300 bg-slate-100 text-slate-600"
+        }`}
+        aria-hidden="true"
+      >
+        {initials}
+      </span>
+      <span className={`min-w-0 flex-1 truncate font-semibold ${player.active ? "" : "text-slate-600"}`}>{player.name}</span>
+      <span className="shrink-0 text-slate-500" aria-hidden="true">›</span>
+    </Link>
   );
 }

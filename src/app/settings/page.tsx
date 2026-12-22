@@ -43,7 +43,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: Pr
         {!uniqueSeasons.length ? (
           <div>
             <p className="text-sm text-slate-600 mb-3">No seasons found.</p>
-            <Link href="/seasons" className="text-sm text-accent-700 font-semibold hover:underline">
+            <Link href="/seasons" className="tap-link text-sm text-accent-700 font-semibold hover:underline">
               Add a season →
             </Link>
           </div>
@@ -74,7 +74,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: Pr
                     <form action={setAction}>
                       <button
                         type="submit"
-                        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-accent-400 hover:bg-accent-50 hover:text-accent-800"
+                        className="btn-secondary text-sm"
                       >
                         Set active
                       </button>
@@ -85,7 +85,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: Pr
             })}
 
             <div className="mt-2 pt-2 border-t border-slate-100">
-              <Link href="/seasons" className="text-sm text-accent-700 font-semibold hover:underline">
+              <Link href="/seasons" className="tap-link text-sm text-accent-700 font-semibold hover:underline">
                 Manage seasons (add / remove) →
               </Link>
             </div>
@@ -101,7 +101,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: Pr
         <form action={signOutAction}>
           <button
             type="submit"
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-red-300 hover:bg-red-50 hover:text-red-800"
+            className="btn-secondary text-sm"
           >
             Lock this device
           </button>

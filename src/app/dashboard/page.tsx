@@ -8,6 +8,8 @@ import { LiveMatchesSection } from "./LiveMatchesSection";
 import { PerformanceCharts } from "./PerformanceCharts";
 import { buildPerformanceLeaderboard } from "@/lib/playerPerformance";
 import { buildPlayerAuras } from "@/lib/playerAura";
+import { Tabs } from "@/components/Tabs";
+import { daysUntil, formatFixtureDate, nextFixture } from "@/lib/nextFixture";
 import { FormPills } from "@/components/FormPills";
 import { ExportLinks } from "./ExportLinks";
 import { ScoringBreakdown } from "./ScoringBreakdown";
@@ -69,6 +71,140 @@ export default async function DashboardPage() {
 
   const winRate = team.legs_played > 0 ? (team.legs_won / team.legs_played) * 100 : null;
 
+  const now = new Date();
+  const upcoming = nextFixture(fixtures, now);
+
+  const overview = (
+    <>
+      {upcoming && (
+        <Link href={`/fixtures/${upcoming.id}`} className="card flex items-center justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">
+              Next match · {daysUntil(upcoming.starts_at, now)}
+            </span>
+            <span className="mt-1 block truncate text-lg font-bold">
+              {upcoming.home ? "Home vs" : "Away @"} {upcoming.opponent}
+            </span>
+            <span className="block text-sm text-slate-600">{formatFixtureDate(upcoming.starts_at)}</span>
+          </span>
+          <span className="shrink-0 text-xl text-accent-700" aria-hidden="true">→</span>
+        </Link>
+      )}
+
+      <section className="card">
+          <h2 className="text-lg font-semibold mb-3">Team snapshot</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <SnapshotStat label="Won · Lost" value={<>{team.legs_won ?? 0}<span className="text-slate-500"> · </span>{team.legs_played ? team.legs_played - (team.legs_won ?? 0) : 0}</>} />
+            <SnapshotStat
+              label="Win rate"
+              value={winRate !== null ? winRate.toFixed(0) + "%" : "–"}
+              tone={winRate !== null && winRate >= 50 ? "text-emerald-700" : winRate !== null ? "text-red-600" : undefined}
+            />
+            <SnapshotStat label="3-dart avg" value={team.three_dart_avg ? team.three_dart_avg.toFixed(1) : "–"} />
+            <SnapshotStat label="Checkout" value={team.checkout_pct !== null ? team.checkout_pct.toFixed(0) + "%" : "–"} />
+            <SnapshotStat label="Darts per leg won" value={team.darts_per_leg_won !== null ? team.darts_per_leg_won.toFixed(1) : "–"} />
+            <SnapshotStat label="High finish" value={team.high_finish ?? "–"} highlight />
+            <SnapshotStat label="Opposition avg" value={team.opp_three_dart_avg !== null ? team.opp_three_dart_avg.toFixed(1) : "–"} />
+            <SnapshotStat
+              label="Avg vs opposition"
+              value={signed(team.avg_vs_opp)}
+              tone={team.avg_vs_opp === null ? undefined : team.avg_vs_opp >= 0 ? "text-emerald-700" : "text-red-600"}
+            />
+          </div>
+      </section>
+
+      {hotPlayer && hotPlayer.wins > 0 && (
+        <section
+          className="card !border-amber-200"
+          style={{ boxShadow: "0 0 28px rgb(var(--c-amber-700) / 0.1)" }}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">🔥 On fire</p>
+              <p className="mt-1 text-xl font-bold">{hotPlayer.name}</p>
+              <p className="text-sm text-slate-600">
+                {hotPlayer.wins} win{hotPlayer.wins === 1 ? "" : "s"} in their last {hotPlayer.played} match
+                {hotPlayer.played === 1 ? "" : "es"}
+                {hotPlayer.streak >= 2 ? ` · on a ${hotPlayer.streak}-match streak` : ""}
+              </p>
+            </div>
+            <FormPills form={hotPlayer.matches.map((m) => m.result)} />
+          </div>
+        </section>
+      )}
+    </>
+  );
+
+  const playersTab = (
+    <>
+      <section className="card">
+        <h2 className="text-lg font-semibold">Leaderboard</h2>
+        <p className="mb-3 text-xs text-slate-500">Season performance · tap a player for full stats and ✨ AI insights</p>
+        <Leaderboard
+          players={players}
+          performance={performance}
+          auras={auras}
+          formByPlayer={Object.fromEntries(formById)}
+          seasonId={currentSeasonId}
+          fieldAvg={fieldAverage(team)}
+        />
+      </section>
+
+      <HonoursBoard players={players} seasonName={currentSeason?.name} />
+    </>
+  );
+
+  const teamTab = (
+    <>
+      <section className="card">
+        <h2 className="text-lg font-semibold mb-3">Scoring breakdown</h2>
+        <ScoringBreakdown
+          team={{
+            sixty_plus: team.sixty_plus,
+            hundred_plus: team.hundred_plus,
+            hundred_forty_plus: team.hundred_forty_plus,
+            one_eighty_count: team.one_eighty_count,
+          }}
+          players={players.map((p) => ({
+            player_id: p.player_id,
+            name: p.name,
+            sixty_plus: p.sixty_plus,
+            hundred_plus: p.hundred_plus,
+            hundred_forty_plus: p.hundred_forty_plus,
+            one_eighty: p.one_eighty,
+          }))}
+        />
+      </section>
+
+      {currentSeasonId && (
+        <details className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgb(var(--c-amber-700) / 0.08)" }}>
+          <summary className="cursor-pointer text-lg font-semibold">✨ AI season summary</summary>
+          <SeasonAiSummary
+            seasonId={currentSeasonId}
+            configured={Boolean(process.env.ANTHROPIC_API_KEY)}
+            completedFixtures={seasonToDate?.completedFixtures ?? 0}
+            initialSummary={storedSeasonSummary.summary}
+            initialAt={storedSeasonSummary.at}
+            initialFixtures={storedSeasonSummary.fixtures}
+          />
+        </details>
+      )}
+
+      <PerformanceCharts charts={[
+        { title: "Legs won", subtitle: "who’s putting points on the board", data: legsWonData, color: "rgb(var(--c-accent-700))" },
+        { title: "Checkout %", subtitle: "composure on the doubles", data: checkoutData, color: "rgb(var(--c-amber-700))", suffix: "%" },
+        { title: "3-Dart Average", subtitle: "overall scoring power", data: chartData, color: "rgb(var(--c-accent-500))" },
+        { title: "First 9 Average", subtitle: "who starts a leg fastest", data: first9Data, color: "rgb(var(--c-amber-400))" },
+        { title: "26s Hit", subtitle: "the wall of shame", data: t26Data, color: "rgb(var(--c-purple-500))" }
+      ]} />
+
+      <details className="card">
+        <summary className="cursor-pointer text-lg font-semibold">Exports</summary>
+        <ExportLinks seasons={seasons} fixtures={fixtures} currentSeasonId={currentSeasonId} />
+      </details>
+    </>
+  );
+
   return (
     <main className="flex flex-col gap-4 fade-up">
       <header className="flex items-end justify-between">
@@ -81,7 +217,7 @@ export default async function DashboardPage() {
             Season {currentSeason.name}
           </span>
         ) : (
-          <a href="/settings" className="chip border border-amber-200 bg-amber-50 text-amber-700 underline">
+          <a href="/settings" className="chip min-h-[44px] border border-amber-200 bg-amber-50 text-amber-700 underline">
             Set active season
           </a>
         )}
@@ -111,145 +247,15 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      <section className="grid grid-cols-1 gap-3">
-        <div className="card">
-          <h2 className="text-lg font-semibold mb-3">Team snapshot</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <SnapshotStat label="Won · Lost" value={<>{team.legs_won ?? 0}<span className="text-slate-500"> · </span>{team.legs_played ? team.legs_played - (team.legs_won ?? 0) : 0}</>} />
-            <SnapshotStat
-              label="Win rate"
-              value={winRate !== null ? winRate.toFixed(0) + "%" : "–"}
-              tone={winRate !== null && winRate >= 50 ? "text-emerald-700" : winRate !== null ? "text-red-600" : undefined}
-            />
-            <SnapshotStat label="3-dart avg" value={team.three_dart_avg ? team.three_dart_avg.toFixed(1) : "–"} />
-            <SnapshotStat label="Checkout" value={team.checkout_pct !== null ? team.checkout_pct.toFixed(0) + "%" : "–"} />
-            <SnapshotStat label="Darts per leg won" value={team.darts_per_leg_won !== null ? team.darts_per_leg_won.toFixed(1) : "–"} />
-            <SnapshotStat label="High finish" value={team.high_finish ?? "–"} highlight />
-            <SnapshotStat label="Opposition avg" value={team.opp_three_dart_avg !== null ? team.opp_three_dart_avg.toFixed(1) : "–"} />
-            <SnapshotStat
-              label="Avg vs opposition"
-              value={signed(team.avg_vs_opp)}
-              tone={team.avg_vs_opp === null ? undefined : team.avg_vs_opp >= 0 ? "text-emerald-700" : "text-red-600"}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <Link
-            href="/fixtures"
-            className="card flex items-center justify-between !p-4 transition hover:border-accent-300 active:scale-[0.98]"
-          >
-            <span className="font-semibold">📅 Fixtures</span>
-            <span className="text-accent-700">→</span>
-          </Link>
-          <Link
-            href="/practice"
-            className="card flex items-center justify-between !p-4 transition hover:border-purple-300 active:scale-[0.98]"
-          >
-            <span className="font-semibold">🎯 Practice</span>
-            <span className="text-purple-700">→</span>
-          </Link>
-          <Link
-            href="/players"
-            className="card flex items-center justify-between !p-4 transition hover:border-accent-300 active:scale-[0.98]"
-          >
-            <span className="font-semibold">👥 Players</span>
-            <span className="text-accent-700">→</span>
-          </Link>
-          <Link
-            href="/pub-games/killer"
-            className="card flex items-center justify-between !p-4 transition hover:border-amber-300 active:scale-[0.98]"
-          >
-            <span className="font-semibold">💀 Killer</span>
-            <span className="text-amber-700">→</span>
-          </Link>
-        </div>
-      </section>
-
-      {hotPlayer && hotPlayer.wins > 0 && (
-        <section
-          className="card !border-amber-200"
-          style={{ boxShadow: "0 0 28px rgb(var(--c-amber-700) / 0.1)" }}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">🔥 On fire</p>
-              <p className="mt-1 text-xl font-bold">{hotPlayer.name}</p>
-              <p className="text-sm text-slate-600">
-                {hotPlayer.wins} win{hotPlayer.wins === 1 ? "" : "s"} in their last {hotPlayer.played} match
-                {hotPlayer.played === 1 ? "" : "es"}
-                {hotPlayer.streak >= 2 ? ` · on a ${hotPlayer.streak}-match streak` : ""}
-              </p>
-            </div>
-            <FormPills form={hotPlayer.matches.map((m) => m.result)} />
-          </div>
-        </section>
-      )}
-
-      <section className="card">
-        <h2 className="text-lg font-semibold">Leaderboard</h2>
-        <p className="mb-3 text-xs text-slate-500">Season performance · tap a player for full stats and ✨ AI insights</p>
-        <Leaderboard
-          players={players}
-          performance={performance}
-          auras={auras}
-          formByPlayer={Object.fromEntries(formById)}
-          seasonId={currentSeasonId}
-          fieldAvg={fieldAverage(team)}
-        />
-      </section>
-
-      <HonoursBoard players={players} seasonName={currentSeason?.name} />
-
-      {/* Scoring breakdown */}
-      <section className="card">
-        <h2 className="text-lg font-semibold mb-3">Scoring breakdown</h2>
-        <ScoringBreakdown
-          team={{
-            sixty_plus: team.sixty_plus,
-            hundred_plus: team.hundred_plus,
-            hundred_forty_plus: team.hundred_forty_plus,
-            one_eighty_count: team.one_eighty_count,
-          }}
-          players={players.map((p) => ({
-            player_id: p.player_id,
-            name: p.name,
-            sixty_plus: p.sixty_plus,
-            hundred_plus: p.hundred_plus,
-            hundred_forty_plus: p.hundred_forty_plus,
-            one_eighty: p.one_eighty,
-          }))}
-        />
-      </section>
-
-      <LeagueSnapshot />
-
-      {currentSeasonId && (
-        <details className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgb(var(--c-amber-700) / 0.08)" }}>
-          <summary className="cursor-pointer text-lg font-semibold mb-2">✨ AI season summary</summary>
-          <SeasonAiSummary
-            seasonId={currentSeasonId}
-            configured={Boolean(process.env.ANTHROPIC_API_KEY)}
-            completedFixtures={seasonToDate?.completedFixtures ?? 0}
-            initialSummary={storedSeasonSummary.summary}
-            initialAt={storedSeasonSummary.at}
-            initialFixtures={storedSeasonSummary.fixtures}
-          />
-        </details>
-      )}
-
-      <PerformanceCharts charts={[
-        { title: "Legs won", subtitle: "who’s putting points on the board", data: legsWonData, color: "rgb(var(--c-accent-700))" },
-        { title: "Checkout %", subtitle: "composure on the doubles", data: checkoutData, color: "rgb(var(--c-amber-700))", suffix: "%" },
-        { title: "3-Dart Average", subtitle: "overall scoring power", data: chartData, color: "rgb(var(--c-accent-500))" },
-        { title: "First 9 Average", subtitle: "who starts a leg fastest", data: first9Data, color: "rgb(var(--c-amber-400))" },
-        { title: "26s Hit", subtitle: "the wall of shame", data: t26Data, color: "rgb(var(--c-purple-500))" }
-      ]} />
-
-      <details className="card">
-        <summary className="cursor-pointer text-lg font-semibold">Exports</summary>
-        <ExportLinks seasons={seasons} fixtures={fixtures} currentSeasonId={currentSeasonId} />
-      </details>
+      <Tabs
+        label="Dashboard sections"
+        tabs={[
+          { id: "overview", label: "Overview", content: overview },
+          { id: "players", label: "Players", content: playersTab },
+          { id: "team", label: "Team", content: teamTab },
+          { id: "league", label: "League", content: <LeagueSnapshot /> }
+        ]}
+      />
     </main>
   );
 }

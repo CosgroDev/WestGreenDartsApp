@@ -47,12 +47,14 @@ try{
  assert.ok(!(await Promise.all(scripts)).some(s=>s.includes('recharts-wrapper')),'Chart library loaded before expansion');
  assert.ok(!(await page.locator('meta[name=viewport]').getAttribute('content')).includes('maximum-scale=1'));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Dashboard overflows mobile screen');
+ await page.getByRole('tab',{name:'Players',exact:true}).click();
  const ranking=page.getByLabel('Rank by');
  assert.equal(await ranking.inputValue(),'performance');
  await page.getByText('How the performance score is calculated',{exact:true}).click();
  await ranking.selectOption('wins');assert.equal(await ranking.inputValue(),'wins');
  await ranking.selectOption('performance');
  console.log('PERFORMANCE_LEADERBOARD_PASS: explanation and win-rate switch');
+ await page.getByRole('tab',{name:'Team',exact:true}).click();
  await page.getByText('Performance charts',{exact:true}).click();
  await page.locator('.recharts-wrapper').first().waitFor();
  await page.screenshot({path:'performance-verification/dashboard-mobile.png',fullPage:true});
@@ -88,8 +90,8 @@ try{
  await page.screenshot({path:'performance-verification/scoring-mobile.png',fullPage:true});
  console.log('STALE_REVISION_RELOAD_PASS: another-device edit, retained entry, no accidental submission');
  await page.goto('http://127.0.0.1:3100/practice/scoring?session='+practice+'&game='+practiceGame);
- const practiceEnter=page.getByRole('button',{name:'Enter',exact:true});
- await practiceEnter.waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Enter'&&!b.disabled));
+ const practiceEnter=page.getByRole('button',{name:'Enter score',exact:true});
+ await practiceEnter.waitFor();await page.waitForFunction(()=>!document.querySelector('button[aria-label="Enter score"]')?.disabled);
  for(const digit of ['4','0'])await page.getByRole('button',{name:digit,exact:true}).click();
  await practiceEnter.click();await page.getByRole('button',{name:'1 dart',exact:true}).click();
  await page.getByRole('button',{name:'Undo checkout',exact:true}).waitFor();

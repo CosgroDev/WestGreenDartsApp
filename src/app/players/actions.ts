@@ -28,22 +28,6 @@ export async function createPlayerAction(formData: FormData): Promise<void> {
   redirect("/players?success=1");
 }
 
-export async function setPlayerActiveAction(formData: FormData): Promise<void> {
-  const id = uuidField(formData, "id");
-  const active = String(formData.get("nextActive") ?? "").toLowerCase() === "true";
-  if (!id) backWithError("/players", "invalid");
-
-  const { db, teamId } = await teamDb();
-  const rows = must(await db.from("players").update({ active }).eq("id", id).eq("team_id", teamId).select("id"), "Player update");
-  if (!rows?.length) backWithError("/players", "not_found");
-
-  invalidateSeasonStats();
-  revalidatePath("/players");
-  revalidatePath("/dashboard");
-  revalidatePath(`/players/${id}`);
-  redirect("/players");
-}
-
 export async function updatePlayerAction(formData: FormData): Promise<void> {
   const id = uuidField(formData, "id");
   if (!id) backWithError("/players", "invalid");
