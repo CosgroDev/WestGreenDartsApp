@@ -24,7 +24,7 @@ type KeypadProps = {
 /** The numeric keypad of the league scoring screen. */
 export function ScoreKeypad({ keyClass, disabled, onDigit, onDelete, onEnter }: KeypadProps) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className={`grid grid-cols-3 ${keyClass ? "gap-2" : "play-keys gap-1.5"}`}>
       {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
         <button key={n} type="button" className={`keypad-key ${keyClass}`} disabled={disabled} onClick={() => onDigit(n)}>
           {n}
@@ -44,8 +44,8 @@ export function ScoreKeypad({ keyClass, disabled, onDigit, onDelete, onEnter }: 
       </button>
       <button
         type="button"
-        className={`keypad-key ${keyClass} bg-emerald-600 text-xl text-white`}
-        style={{ borderColor: "rgba(18,184,134,0.6)" }}
+        className={`keypad-key ${keyClass} bg-accent-600 text-xl text-on-accent`}
+        style={{ borderColor: "rgb(var(--c-accent-700) / 0.6)" }}
         onClick={onEnter}
         disabled={disabled}
         aria-label="Enter score"
@@ -67,8 +67,8 @@ type PromptProps = {
 /** Asks how many darts a checkout took; dart counts that cannot finish the score are disabled. */
 export function CheckoutDartsPrompt({ score, keyClass, disabled, onDarts, onCancel }: PromptProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center">
-      <p className="text-lg font-bold text-emerald-800">GAME SHOT! 🎉</p>
+    <div className="flex flex-col gap-3 rounded-xl border border-accent-200 bg-accent-50 p-4 text-center">
+      <p className="text-lg font-bold text-accent-800">GAME SHOT! 🎉</p>
       <p className="text-sm font-semibold text-slate-700">How many darts on the checkout?</p>
       <div className="grid grid-cols-3 gap-2">
         {[1, 2, 3].map((d) => (

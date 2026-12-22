@@ -73,11 +73,11 @@ export default async function DashboardPage() {
     <main className="flex flex-col gap-4 fade-up">
       <header className="flex items-end justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Team HQ</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">Team HQ</p>
           <h1 className="text-2xl font-bold">Dashboard</h1>
         </div>
         {currentSeason ? (
-          <span className="chip border border-emerald-200 bg-emerald-50 text-emerald-700">
+          <span className="chip border border-accent-200 bg-accent-50 text-accent-700">
             Season {currentSeason.name}
           </span>
         ) : (
@@ -137,10 +137,10 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-2 gap-2">
           <Link
             href="/fixtures"
-            className="card flex items-center justify-between !p-4 transition hover:border-emerald-300 active:scale-[0.98]"
+            className="card flex items-center justify-between !p-4 transition hover:border-accent-300 active:scale-[0.98]"
           >
             <span className="font-semibold">📅 Fixtures</span>
-            <span className="text-emerald-700">→</span>
+            <span className="text-accent-700">→</span>
           </Link>
           <Link
             href="/practice"
@@ -151,10 +151,10 @@ export default async function DashboardPage() {
           </Link>
           <Link
             href="/players"
-            className="card flex items-center justify-between !p-4 transition hover:border-emerald-300 active:scale-[0.98]"
+            className="card flex items-center justify-between !p-4 transition hover:border-accent-300 active:scale-[0.98]"
           >
             <span className="font-semibold">👥 Players</span>
-            <span className="text-emerald-700">→</span>
+            <span className="text-accent-700">→</span>
           </Link>
           <Link
             href="/pub-games/killer"
@@ -169,7 +169,7 @@ export default async function DashboardPage() {
       {hotPlayer && hotPlayer.wins > 0 && (
         <section
           className="card !border-amber-200"
-          style={{ boxShadow: "0 0 28px rgba(255, 212, 59, 0.1)" }}
+          style={{ boxShadow: "0 0 28px rgb(var(--c-amber-700) / 0.1)" }}
         >
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -225,7 +225,7 @@ export default async function DashboardPage() {
       <LeagueSnapshot />
 
       {currentSeasonId && (
-        <details className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgba(255, 212, 59, 0.08)" }}>
+        <details className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgb(var(--c-amber-700) / 0.08)" }}>
           <summary className="cursor-pointer text-lg font-semibold mb-2">✨ AI season summary</summary>
           <SeasonAiSummary
             seasonId={currentSeasonId}
@@ -239,11 +239,11 @@ export default async function DashboardPage() {
       )}
 
       <PerformanceCharts charts={[
-        { title: "Legs won", subtitle: "who’s putting points on the board", data: legsWonData, color: "#12b886" },
-        { title: "Checkout %", subtitle: "composure on the doubles", data: checkoutData, color: "#ffd43b", suffix: "%" },
-        { title: "3-Dart Average", subtitle: "overall scoring power", data: chartData, color: "#2fc08a" },
-        { title: "First 9 Average", subtitle: "who starts a leg fastest", data: first9Data, color: "#d9a52b" },
-        { title: "26s Hit", subtitle: "the wall of shame", data: t26Data, color: "#9775fa" }
+        { title: "Legs won", subtitle: "who’s putting points on the board", data: legsWonData, color: "rgb(var(--c-accent-700))" },
+        { title: "Checkout %", subtitle: "composure on the doubles", data: checkoutData, color: "rgb(var(--c-amber-700))", suffix: "%" },
+        { title: "3-Dart Average", subtitle: "overall scoring power", data: chartData, color: "rgb(var(--c-accent-500))" },
+        { title: "First 9 Average", subtitle: "who starts a leg fastest", data: first9Data, color: "rgb(var(--c-amber-400))" },
+        { title: "26s Hit", subtitle: "the wall of shame", data: t26Data, color: "rgb(var(--c-purple-500))" }
       ]} />
 
       <details className="card">

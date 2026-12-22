@@ -63,7 +63,7 @@ export function CreateGameForm({ fixtureId, disable, players }: Props) {
       <button
         type="submit"
         disabled={disable}
-        className="self-start rounded-md bg-emerald-600 px-4 py-2 text-white font-semibold hover:bg-emerald-700 disabled:opacity-60"
+        className="self-start rounded-md bg-accent-600 px-4 py-2 text-on-accent font-semibold hover:bg-accent-hover disabled:opacity-60"
       >
         Create game
       </button>

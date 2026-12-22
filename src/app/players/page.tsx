@@ -12,7 +12,7 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
   return (
     <main className="flex flex-col gap-4">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Team roster</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">Team roster</p>
         <h1 className="text-2xl font-bold">Players</h1>
         {success && <p className="text-sm text-emerald-700 mt-1" role="status">Player added.</p>}
       </header>
@@ -40,7 +40,7 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
           </label>
           <button
             type="submit"
-            className="self-start rounded-md bg-emerald-600 px-4 py-2 text-white font-semibold hover:bg-emerald-700"
+            className="self-start rounded-md bg-accent-600 px-4 py-2 text-on-accent font-semibold hover:bg-accent-hover"
           >
             Save player
           </button>
@@ -59,7 +59,7 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
                 .map((p) => (
                   <div key={p.id} className="flex items-center justify-between px-3 py-2">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-sm font-bold text-emerald-700">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-accent-200 bg-accent-50 text-sm font-bold text-accent-700">
                         {p.name
                           .split(/\s+/)
                           .slice(0, 2)
@@ -71,7 +71,7 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/players/${p.id}`}
-                        className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-emerald-200"
+                        className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
                         aria-label={`Edit ${p.name}`}
                       >
                         Edit
@@ -81,7 +81,7 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
                         <input type="hidden" name="nextActive" value="false" />
                         <button
                           type="submit"
-                          className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-emerald-200"
+                          className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
                         >
                           Deactivate
                         </button>
@@ -116,7 +116,7 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/players/${p.id}`}
-                        className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-emerald-200"
+                        className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
                         aria-label={`Edit ${p.name}`}
                       >
                         Edit
@@ -126,7 +126,7 @@ export default async function PlayersPage({ searchParams: paramsPromise }: { sea
                         <input type="hidden" name="nextActive" value="true" />
                         <button
                           type="submit"
-                          className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-emerald-200"
+                          className="rounded-md border border-slate-300 px-3 py-1 text-sm font-semibold hover:border-accent-200"
                         >
                           Activate
                         </button>

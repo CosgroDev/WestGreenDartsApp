@@ -16,7 +16,7 @@ export function StatBar({ label, value, max = 180, suffix = "" }: StatBarProps) 
         </span>
       </div>
       <div className="h-2 w-full rounded-full bg-slate-100">
-        <div className="h-2 rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+        <div className="h-2 rounded-full bg-accent-500 transition-all" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

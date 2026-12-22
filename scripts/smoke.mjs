@@ -16,6 +16,9 @@ await db.query('insert into seasons(id,team_id,name,is_current) values($1,$2,$3,
 await db.query('insert into fixtures(id,team_id,season_id,starts_at,home,opponent) values($1,$2,$3,$4,true,$5)', [fixture, team, season, '2026-09-28T20:00:00Z', 'Smoke Visitors']);
 await db.query('insert into games(id,team_id,fixture_id,match_id,west_green_player_id,opponent_player,west_green_starts) values($1,$2,$3,$4,$5,$6,true)', [game, team, fixture, match, player, 'Visitor One']);
 
+const spare = randomUUID();
+await db.query('insert into fixtures(id,team_id,season_id,starts_at,home,opponent) values($1,$2,$3,$4,true,$5)', [spare, team, season, '2027-03-01T20:00:00Z', 'Spare Visitors']);
+
 mkdirSync('smoke-verification', { recursive: true });
 const stack = await startStack({ db, team, pinHash: hashPin('4826') });
 const url = path => stack.baseUrl + path;
@@ -142,6 +145,69 @@ try {
   await context.setOffline(false);
   await page.getByText('Back online.').waitFor();
   console.log('SMOKE_OFFLINE_NOTICE_PASS');
+
+  // 5e. Every scoring control is on screen without scrolling, on small and large
+  //     phones, upright and sideways, with the checkout hint showing.
+  const westVisit = page.getByRole('button', { name: /^Smoke Player/ });
+  for (const score of [180, 80]) {
+    const before = Number(await revision(legTwo));
+    await until('keypad ready', async () => await enter.isVisible() && !(await enter.isDisabled()));
+    await westVisit.click();
+    await type(score); await enter.click();
+    await until('visit to save', async () => Number(await revision(legTwo)) === before + 1);
+  }
+  await page.getByText(/^141 out:/).waitFor();
+  const startUrl = page.url();
+  for (const [width, height] of [[320, 568], [360, 640], [390, 664], [390, 844], [568, 320], [667, 300], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(startUrl);
+    await until('keypad ready', async () => await enter.isVisible() && !(await enter.isDisabled()));
+    const problems = await page.evaluate(() => {
+      const found = document.documentElement.scrollWidth > innerWidth ? ['page scrolls sideways'] : [];
+      for (const button of document.querySelectorAll('.play-layout button, .play-layout a')) {
+        const box = button.getBoundingClientRect(), name = button.getAttribute('aria-label') || button.textContent;
+        if (box.top < 0 || box.left < 0 || box.bottom > innerHeight || box.right > innerWidth) found.push(name + ' is off screen');
+        if (box.height < 43.5) found.push(name + ' is only ' + box.height + 'px tall');
+      }
+      return found;
+    });
+    assert.deepEqual(problems, [], `Scoring screen at ${width}x${height}`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  console.log('SMOKE_SCORER_FIT_PASS: every scoring control is visible and at least 44px tall at seven phone sizes');
+
+  // 5f. Deleting asks first.
+  await page.goto(url('/fixtures'));
+  const fixtureExists = async () => Boolean(await one('select 1 from fixtures where id=$1', [spare]));
+  const remove = page.getByRole('button', { name: 'Delete fixture', exact: true });
+  await remove.first().click();
+  const sheet = page.getByRole('dialog', { name: 'Delete the fixture against Spare Visitors?' });
+  await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await sheet.waitFor({ state: 'hidden' });
+  assert.ok(await fixtureExists(), 'Cancel deleted the fixture');
+  await remove.first().click();
+  await sheet.getByRole('button', { name: 'Delete fixture', exact: true }).click();
+  await until('fixture to be deleted', async () => !(await fixtureExists()));
+  console.log('SMOKE_CONFIRM_DELETE_PASS');
+
+  // 5g. A colour scheme applies at once, survives a reload and stays on this phone.
+  const background = p => p.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  await page.goto(url('/settings'));
+  await page.getByText('Daylight', { exact: true }).click();
+  await until('the scheme to apply', async () => await background(page) === 'rgb(233, 238, 244)');
+  await until('the scheme to be stored', async () => (await context.cookies()).some(c => c.name === 'wgd_theme' && c.value === 'daylight'));
+  await page.goto(url('/fixtures'));
+  assert.equal(await background(page), 'rgb(233, 238, 244)', 'The scheme was lost on the next page');
+  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#e9eef4');
+  const otherPhone = await browser.newContext();
+  const otherPage = await otherPhone.newPage();
+  await otherPage.goto(url('/pin'));
+  assert.equal(await background(otherPage), 'rgb(7, 13, 24)', 'The scheme leaked to another phone');
+  await otherPhone.close();
+  await page.goto(url('/settings'));
+  await page.getByText('Match Night', { exact: true }).click();
+  await until('the scheme to be stored', async () => (await context.cookies()).some(c => c.name === 'wgd_theme' && c.value === 'match-night'));
+  console.log('SMOKE_THEME_PASS');
 
   // 6. The dashboard reflects the leg that was just played.
   //    Season statistics are cached: the completed leg must have dropped the

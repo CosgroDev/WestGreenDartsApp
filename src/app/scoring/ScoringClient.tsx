@@ -240,19 +240,19 @@ export default function ScoringPage() {
     return (
       <button
         type="button"
-        className={`score-panel ${ocheView ? "oche-panel" : ""} ${throwing ? "active" : ""}`}
+        className={`score-panel min-w-0 ${ocheView ? "oche-panel" : ""} ${throwing ? "active" : ""}`}
         onClick={() => setActiveSide(side)}
         disabled={inputLocked || finishPrompt !== null || isCompleted}
       >
-        <p className={`truncate font-semibold text-slate-700 ${ocheView ? "oche-name" : "text-sm"}`}>{isWest ? wgdName : oppName}</p>
+        <p className={`max-w-full truncate font-semibold text-slate-700 ${ocheView ? "oche-name" : "text-sm"}`}>{isWest ? wgdName : oppName}</p>
         <p
           key={`${isWest ? "w" : "o"}-${value}`}
-          className={`score-remaining score-pop mt-1 ${ocheView ? "oche-remaining" : "text-6xl"} ${isWest ? "text-emerald-700" : "text-slate-800"}`}
+          className={`score-remaining score-pop mt-1 ${ocheView ? "oche-remaining" : "play-remaining"} ${isWest ? "text-accent-700" : "text-slate-800"}`}
         >
           {value}
         </p>
-        <div className="mt-2">{legDots(isWest ? displayLegs.wgd : displayLegs.opp)}</div>
-        <p className={`mt-1 font-bold uppercase tracking-widest ${ocheView ? "oche-throwing" : "text-[10px]"} ${throwing ? "text-emerald-700" : "text-transparent"}`}>
+        <div className={ocheView ? "mt-2" : "mt-1"}>{legDots(isWest ? displayLegs.wgd : displayLegs.opp)}</div>
+        <p className={`font-bold uppercase tracking-widest ${ocheView ? "oche-throwing mt-1" : "mt-0.5 text-xs leading-4"} ${throwing ? "text-accent-700" : "text-transparent"}`}>
           ● Throwing
         </p>
       </button>
@@ -260,7 +260,7 @@ export default function ScoringPage() {
   };
 
   const finishBanner = finishHint && !isCompleted && (
-    <div className={`finish-banner ${ocheView ? "oche-finish" : ""}`}>
+    <div className={`finish-banner ${ocheView ? "oche-finish" : "play-finish"}`}>
       <span aria-hidden="true">🎯</span>
       <span>
         {remaining} out: <span className="tracking-wide">{finishHint}</span>
@@ -272,8 +272,9 @@ export default function ScoringPage() {
     <>
       {alert && <div role="alert" className="text-sm text-red-800"><p>{alert}</p><button className="btn-secondary mt-2" disabled={pending} onClick={reloadLatest}>Reload latest score</button></div>}
       <ConnectionBanner />
-      {recovered && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{recovered}</p>}
-      <ScoreSaveStatus pending={saving} saved={saved} error={saveError} retry={retrySave} reload={reloadLatest} />
+      {recovered && <p role="status" className="rounded-lg border border-accent-200 bg-accent-50 px-3 py-2 text-sm font-semibold text-accent-800">{recovered}</p>}
+      {/* Reserved height: "Saving…" must not move the keys under a thumb. */}
+      <div className="min-h-[20px]"><ScoreSaveStatus pending={saving} saved={saved} error={saveError} retry={retrySave} reload={reloadLatest} /></div>
       {isCompleted && (
         <div className="flex flex-col gap-2">
           {gameId && (
@@ -292,23 +293,66 @@ export default function ScoringPage() {
     </>
   );
 
+  const header = (
+    <header className="play-header flex items-center justify-between gap-2">
+      <a
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+        href={fixtureId ? `/fixtures/${fixtureId}` : "/fixtures"}
+        aria-label="Back to fixture"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </a>
+      <div className="text-center">
+        <h1 className="whitespace-nowrap text-base font-bold leading-tight min-[400px]:text-lg">501<span className="max-[359px]:hidden"> Double-Out</span></h1>
+        <p className="text-xs text-slate-500">Best of 2 legs</p>
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className="chip min-h-[44px] whitespace-nowrap border border-slate-300 bg-slate-100 text-slate-700 hover:border-accent-300"
+          onClick={toggleView}
+          aria-pressed={ocheView}
+          title={ocheView ? "Switch back to the standard scoring view" : "Switch to the big-score oche view for tablets"}
+        >
+          {ocheView ? "Standard" : "Oche view"}
+        </button>
+        <span
+          className={`chip ${isCompleted ? "bg-accent-100 text-accent-800" : "bg-slate-100 text-slate-700"}`}
+        >
+          {isCompleted ? "Done" : "Live"}
+        </span>
+      </div>
+    </header>
+  );
+
   const inputSection = !isCompleted && (
-      <section className="card flex flex-col gap-3 !p-3" id="summary">
+      <section className={`card flex flex-col ${ocheView ? "gap-3 !p-3" : "play-entry gap-1.5 !p-2"}`} id="summary">
         {!finishPrompt && (
           <>
-            <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 pr-3">
+              <button
+                type="button"
+                className="btn-secondary h-11 shrink-0 !px-3 !py-0 text-sm"
+                onClick={undo}
+                disabled={inputLocked}
+                aria-label="Undo last score"
+              >
+                ↩ Undo
+              </button>
+              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600">
                 {activeSide === "west" ? wgdName : oppName} scored
               </span>
               <span className={`score-remaining text-slate-900 ${ocheView ? "oche-entry" : "text-4xl"}`}>{inputScore || "0"}</span>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-6 gap-1.5">
               {[26, 45, 60, 85, 100, 140].map((q) => (
                 <button
                   key={q}
                   type="button"
-                  className={`chip border border-slate-300 bg-slate-100 px-3.5 py-1.5 text-slate-700 ${ocheView ? "oche-quick" : "text-sm"} transition hover:border-emerald-300 active:scale-95`}
+                  className={`quick-score ${ocheView ? "oche-quick" : ""}`}
                   onClick={() => addScore(q)}
                   disabled={inputLocked}
                 >
@@ -324,15 +368,6 @@ export default function ScoringPage() {
               onDelete={() => setInputScore((value) => value.slice(0, -1))}
               onEnter={() => addScore(parseInt(inputScore || "0", 10))}
             />
-
-            <button
-              type="button"
-              className="btn-secondary text-sm"
-              onClick={undo}
-              disabled={inputLocked}
-            >
-              ↩ Undo last score
-            </button>
           </>
         )}
 
@@ -351,42 +386,13 @@ export default function ScoringPage() {
   );
 
   return (
-    <main className={`flex flex-col gap-3 fade-up ${ocheView ? "oche-view" : ""}`}>
+    <main className={`flex flex-col gap-3 fade-up ${ocheView ? "oche-view" : "play-view"}`}>
       {celebration?.kind === "peas" && <PeaCelebration key={celebration.sequence} />}
       {celebration?.kind === "log" && <LogCelebration key={celebration.sequence} />}
-      <header className="flex items-center justify-between gap-2">
-        <a
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
-          href={fixtureId ? `/fixtures/${fixtureId}` : "/fixtures"}
-          aria-label="Back to fixture"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </a>
-        <div className="text-center">
-          <h1 className="text-lg font-bold leading-tight">501 Double-Out</h1>
-          <p className="text-xs text-slate-500">Best of 2 legs</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="chip border border-slate-300 bg-slate-100 text-slate-700 hover:border-emerald-300"
-            onClick={toggleView}
-            aria-pressed={ocheView}
-            title={ocheView ? "Switch back to the standard scoring view" : "Switch to the big-score oche view for tablets"}
-          >
-            {ocheView ? "Standard view" : "Oche view"}
-          </button>
-          <span
-            className={`chip ${isCompleted ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}
-          >
-            {isCompleted ? "Done" : "Live"}
-          </span>
-        </div>
-      </header>
 
       {ocheView ? (
+        <>
+        {header}
         <div className="oche-layout">
           <div className="oche-board">
             <section className="oche-panels">
@@ -400,16 +406,20 @@ export default function ScoringPage() {
             {inputSection}
           </div>
         </div>
-      ) : (
-        <>
-          <section className="grid grid-cols-2 gap-2">
-            {scorePanel("west")}
-            {scorePanel("opponent")}
-          </section>
-          {finishBanner}
-          {statusBlock}
-          {inputSection}
         </>
+      ) : (
+        <div className={isCompleted ? "flex flex-col gap-3" : "play-layout"}>
+          <div className="play-board">
+            {header}
+            <section className="grid grid-cols-2 gap-2">
+              {scorePanel("west")}
+              {scorePanel("opponent")}
+            </section>
+            {finishBanner}
+            {statusBlock}
+          </div>
+          {inputSection}
+        </div>
       )}
 
       <section className="card">
@@ -428,7 +438,7 @@ export default function ScoringPage() {
                   <span className="text-slate-800">{v.score}</span>
                   <span className="text-slate-500">{cumDarts} darts</span>
                   {v.isBust && <span className="text-red-600">BUST</span>}
-                  {v.isCheckout && <span className="text-emerald-700">Checkout</span>}
+                  {v.isCheckout && <span className="text-accent-700">Checkout</span>}
                   <span className="text-slate-500">Rem: {v.remainingAfter}</span>
                 </div>
               </div>

@@ -16,7 +16,7 @@ function InsightText({ text }: { text: string }) {
           const label = SECTION_LABELS.find((l) => line.startsWith(l));
           return label ? (
             <p key={i}>
-              <span className="font-semibold text-emerald-800">{label}</span>
+              <span className="font-semibold text-accent-800">{label}</span>
               {line.slice(label.length)}
             </p>
           ) : (

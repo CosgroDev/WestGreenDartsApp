@@ -79,13 +79,13 @@ export function ExportLinks({ seasons, fixtures, currentSeasonId }: Props) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <a className="text-emerald-700 underline" href={eventsUrl}>
+        <a className="text-accent-700 underline" href={eventsUrl}>
           Download scoring events
         </a>
-        <a className="text-emerald-700 underline" href={fixturesUrl}>
+        <a className="text-accent-700 underline" href={fixturesUrl}>
           Download fixtures
         </a>
-        <a className="text-emerald-700 underline" href={playerStatsUrl}>
+        <a className="text-accent-700 underline" href={playerStatsUrl}>
           Download player stats
         </a>
       </div>

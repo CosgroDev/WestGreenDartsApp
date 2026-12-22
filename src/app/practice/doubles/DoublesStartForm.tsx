@@ -54,7 +54,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
             type="button"
             onClick={add}
             disabled={!pick}
-            className="rounded-md bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 disabled:opacity-40"
+            className="rounded-md bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-300 disabled:opacity-40"
           >
             Add
           </button>
@@ -69,7 +69,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
               className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2 text-sm"
             >
               <span className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-100 text-xs font-bold text-accent-700">
                   {i + 1}
                 </span>
                 <span className="font-semibold">{nameById.get(id)}</span>
@@ -111,7 +111,7 @@ export default function DoublesStartForm({ players }: { players: PlayerOption[] 
       <button
         type="submit"
         disabled={order.length === 0}
-        className="rounded-md bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+        className="rounded-md bg-accent-600 px-4 py-3 font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-40"
       >
         Start Doubles Switch
       </button>

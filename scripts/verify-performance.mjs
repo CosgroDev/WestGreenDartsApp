@@ -43,7 +43,7 @@ try{
  page.on('response',r=>{if(r.url().includes('/_next/static/')&&r.url().endsWith('.js'))scripts.push(r.text().catch(()=>''));});
  await page.goto('http://127.0.0.1:3100/dashboard');
  await page.waitForLoadState('networkidle');
- await page.getByRole('link',{name:'Resume scoring',exact:true}).waitFor();
+ await page.getByRole('link',{name:'Score this match',exact:true}).waitFor();
  assert.ok(!(await Promise.all(scripts)).some(s=>s.includes('recharts-wrapper')),'Chart library loaded before expansion');
  assert.ok(!(await page.locator('meta[name=viewport]').getAttribute('content')).includes('maximum-scale=1'));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Dashboard overflows mobile screen');
@@ -57,7 +57,7 @@ try{
  await page.locator('.recharts-wrapper').first().waitFor();
  await page.screenshot({path:'performance-verification/dashboard-mobile.png',fullPage:true});
  console.log('MOBILE_DASHBOARD_PASS: resume link, deferred charts, zoom and width');
- await page.getByRole('link',{name:'Resume scoring',exact:true}).click();
+ await page.getByRole('link',{name:'Score this match',exact:true}).click();
  const enter=page.getByRole('button',{name:'Enter score',exact:true});
  await enter.waitFor();await page.waitForFunction(()=>!document.querySelector('button[aria-label="Enter score"]')?.disabled);
  const digits=async(value)=>{for(const digit of String(value))await page.locator('.keypad-key').filter({hasText:new RegExp('^'+digit+'$')}).click();};

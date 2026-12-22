@@ -117,7 +117,7 @@ export function CreateFixtureForm({ seasons, defaultSeasonId }: { seasons: Seaso
 
       <button
         type="submit"
-        className="self-start rounded-md bg-emerald-600 px-4 py-2 text-white font-semibold hover:bg-emerald-700"
+        className="self-start rounded-md bg-accent-600 px-4 py-2 text-on-accent font-semibold hover:bg-accent-hover"
       >
         Save fixture
       </button>

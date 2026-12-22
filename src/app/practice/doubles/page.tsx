@@ -72,7 +72,7 @@ export default async function DoublesPage() {
                 </div>
                 <div className="flex gap-2 items-center">
                   {p.games_won > 0 && (
-                    <span className="rounded-full bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-semibold">
+                    <span className="rounded-full bg-accent-50 text-accent-700 px-3 py-1 text-xs font-semibold">
                       🏆 {p.games_won}
                     </span>
                   )}

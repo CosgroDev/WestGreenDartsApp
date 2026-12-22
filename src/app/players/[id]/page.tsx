@@ -1,3 +1,4 @@
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { ActionError } from "@/components/ActionError";
 import Link from "next/link";
 import { getPlayers } from "@/data/players";
@@ -87,13 +88,13 @@ export default async function PlayerEditPage({ params: paramsPromise, searchPara
           <div className="flex gap-2">
             <button
               type="submit"
-              className="rounded-md bg-emerald-600 px-4 py-2 text-white font-semibold hover:bg-emerald-700"
+              className="rounded-md bg-accent-600 px-4 py-2 text-on-accent font-semibold hover:bg-accent-hover"
             >
               Save
             </button>
             <Link
               href="/players"
-              className="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-200"
+              className="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-accent-200"
             >
               Cancel
             </Link>
@@ -106,13 +107,16 @@ export default async function PlayerEditPage({ params: paramsPromise, searchPara
         <p className="text-sm text-slate-600 mb-3">Player must be inactive before deletion.</p>
         <form action={deletePlayerAction}>
           <input type="hidden" name="id" value={player.id} />
-          <button
-            type="submit"
-            className="rounded-md bg-red-600 px-4 py-2 text-white font-semibold hover:bg-red-700 disabled:opacity-50"
+          <ConfirmSubmit
+            label="Delete player"
+            title={`Delete ${player.name}?`}
+            detail="This cannot be undone."
+            confirmLabel="Delete player"
+            className="rounded-md bg-red-fill px-4 py-2 text-white font-semibold disabled:opacity-50"
             disabled={player.active}
           >
             Delete player
-          </button>
+          </ConfirmSubmit>
           {player.active && (
             <p className="text-xs text-red-700 mt-2">Deactivate this player first to enable deletion.</p>
           )}

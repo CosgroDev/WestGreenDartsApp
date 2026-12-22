@@ -22,7 +22,7 @@ export default async function HomePage() {
           priority
         />
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-emerald-700">Team HQ</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent-700">Team HQ</p>
           <h1 className="mt-1 text-4xl font-extrabold tracking-tight">West Green Darts</h1>
           <p className="mt-3 max-w-sm text-slate-600">
             Live 501 scoring, fixtures, stats and bragging rights — one shared PIN for the whole team.

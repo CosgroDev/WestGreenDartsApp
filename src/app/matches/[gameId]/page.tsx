@@ -79,7 +79,7 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
           </svg>
         </Link>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Match summary</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">Match summary</p>
           <h1 className="truncate text-xl font-bold">
             {match.westPlayerName} vs {match.opponentPlayer}
           </h1>
@@ -323,7 +323,7 @@ export default async function MatchSummaryPage({ params: paramsPromise }: Props)
         </div>
       </section>
 
-      <section className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgba(255, 212, 59, 0.08)" }}>
+      <section className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgb(var(--c-amber-700) / 0.08)" }}>
         <h2 className="text-lg font-semibold mb-2">✨ AI performance review</h2>
         <AiReview
           gameId={params.gameId}

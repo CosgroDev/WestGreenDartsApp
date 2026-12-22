@@ -57,7 +57,7 @@ export default async function CheckoutPage() {
           </div>
           <button
             type="submit"
-            className="rounded-md bg-blue-600 px-4 py-3 text-white font-semibold hover:bg-blue-700"
+            className="rounded-md bg-accent-600 px-4 py-3 text-on-accent font-semibold hover:bg-accent-hover"
           >
             Start Random Checkout
           </button>

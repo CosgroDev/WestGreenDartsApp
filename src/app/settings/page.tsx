@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import { THEME_COOKIE, readThemeChoice } from "@/lib/themes";
+import { ThemePicker } from "./ThemePicker";
 import { ActionError } from "@/components/ActionError";
 import Link from "next/link";
 import { getSeasons } from "@/data/seasons";
@@ -9,6 +12,7 @@ export const revalidate = 0;
 
 export default async function SettingsPage({ searchParams }: { searchParams?: Promise<{ error?: string }> }) {
   const actionError = (await searchParams)?.error;
+  const theme = readThemeChoice((await cookies()).get(THEME_COOKIE)?.value);
   const seasons = await getSeasons();
   const uniqueSeasons = seasons.filter(
     (s, idx, arr) => arr.findIndex((t) => t.name.toLowerCase() === s.name.toLowerCase()) === idx
@@ -17,10 +21,18 @@ export default async function SettingsPage({ searchParams }: { searchParams?: Pr
   return (
     <main className="flex flex-col gap-4">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">App</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">App</p>
         <h1 className="text-2xl font-bold">Settings</h1>
       </header>
       <ActionError code={actionError} />
+
+      <section className="card">
+        <h2 className="text-lg font-semibold mb-1">Appearance</h2>
+        <p className="text-sm text-slate-600 mb-4">
+          Pick a colour scheme for this phone. Nobody else&apos;s changes.
+        </p>
+        <ThemePicker initial={theme} />
+      </section>
 
       <section className="card">
         <h2 className="text-lg font-semibold mb-1">Active season</h2>
@@ -31,7 +43,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: Pr
         {!uniqueSeasons.length ? (
           <div>
             <p className="text-sm text-slate-600 mb-3">No seasons found.</p>
-            <Link href="/seasons" className="text-sm text-emerald-700 font-semibold hover:underline">
+            <Link href="/seasons" className="text-sm text-accent-700 font-semibold hover:underline">
               Add a season →
             </Link>
           </div>
@@ -44,25 +56,25 @@ export default async function SettingsPage({ searchParams }: { searchParams?: Pr
                   key={s.id}
                   className={`flex items-center justify-between rounded-md border px-4 py-3 ${
                     s.is_current
-                      ? "border-emerald-300 bg-emerald-50"
+                      ? "border-accent-300 bg-accent-50"
                       : "border-slate-200 bg-white"
                   }`}
                 >
                   <div>
                     <p className="font-semibold">{s.name}</p>
                     {s.is_current && (
-                      <p className="text-sm text-emerald-700 font-medium">Active</p>
+                      <p className="text-sm text-accent-700 font-medium">Active</p>
                     )}
                   </div>
                   {s.is_current ? (
-                    <span className="rounded-full bg-emerald-100 text-emerald-800 px-3 py-1 text-xs font-semibold">
+                    <span className="rounded-full bg-accent-100 text-accent-800 px-3 py-1 text-xs font-semibold">
                       Active
                     </span>
                   ) : (
                     <form action={setAction}>
                       <button
                         type="submit"
-                        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800"
+                        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-accent-400 hover:bg-accent-50 hover:text-accent-800"
                       >
                         Set active
                       </button>
@@ -73,7 +85,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: Pr
             })}
 
             <div className="mt-2 pt-2 border-t border-slate-100">
-              <Link href="/seasons" className="text-sm text-emerald-700 font-semibold hover:underline">
+              <Link href="/seasons" className="text-sm text-accent-700 font-semibold hover:underline">
                 Manage seasons (add / remove) →
               </Link>
             </div>

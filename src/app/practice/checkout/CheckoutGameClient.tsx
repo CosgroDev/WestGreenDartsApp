@@ -94,7 +94,7 @@ export default function CheckoutGameClient({ sessionId }: { sessionId: string })
         <div className="card flex flex-col gap-2">
           <a
             href="/practice/checkout"
-            className="rounded-md bg-blue-600 px-4 py-3 text-center text-white font-semibold hover:bg-blue-700"
+            className="rounded-md bg-accent-600 px-4 py-3 text-center text-on-accent font-semibold hover:bg-accent-hover"
           >
             Play again
           </a>
@@ -124,7 +124,7 @@ export default function CheckoutGameClient({ sessionId }: { sessionId: string })
             <button
               onClick={endGame}
               disabled={pending}
-              className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md bg-accent-600 px-3 py-1.5 text-xs font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
             >
               End & see stats
             </button>
@@ -167,7 +167,7 @@ export default function CheckoutGameClient({ sessionId }: { sessionId: string })
               key={d}
               onClick={() => record(true, d)}
               disabled={pending || !canFinishFrom(session.current_target, d)}
-              className="rounded-md bg-blue-600 py-4 text-lg font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md bg-accent-600 py-4 text-lg font-bold text-on-accent hover:bg-accent-hover disabled:opacity-50"
             >
               {d} dart{d > 1 ? "s" : ""}
             </button>

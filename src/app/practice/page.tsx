@@ -19,7 +19,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
   return (
     <main className="flex flex-col gap-4">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">Practice arena</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-700">Practice arena</p>
         <h1 className="text-2xl font-bold">Practice sessions</h1>
       </header>
       <ActionError code={actionError} />
@@ -44,7 +44,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
           >
             <div>
               <p className="font-semibold text-emerald-900">Doubles Switch</p>
-              <p className="text-xs text-emerald-600 mt-0.5">Team doubles drill — rotate then random</p>
+              <p className="text-xs text-emerald-700 mt-0.5">Team doubles drill — rotate then random</p>
             </div>
             <span className="text-emerald-700 font-semibold text-sm">Play →</span>
           </Link>
@@ -117,7 +117,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
                     defaultChecked={opt.value === "3"}
                     className="peer sr-only"
                   />
-                  <span className="flex flex-col items-center justify-center rounded-md border border-slate-300 px-2 py-3 text-center text-slate-700 hover:border-emerald-300 peer-checked:border-emerald-500 peer-checked:bg-emerald-600 peer-checked:text-white">
+                  <span className="flex flex-col items-center justify-center rounded-md border border-slate-300 px-2 py-3 text-center text-slate-700 hover:border-accent-300 peer-checked:border-accent-500 peer-checked:bg-accent-600 peer-checked:text-on-accent">
                     <span className="text-xl font-bold leading-none">{opt.label}</span>
                     <span className="text-xs mt-1 opacity-75">{opt.sub}</span>
                   </span>
@@ -127,7 +127,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
           </div>
           <button
             type="submit"
-            className="rounded-md bg-emerald-600 px-4 py-3 text-white font-semibold hover:bg-emerald-700 w-full sm:col-span-2"
+            className="rounded-md bg-accent-600 px-4 py-3 text-on-accent font-semibold hover:bg-accent-hover w-full sm:col-span-2"
           >
             Start practice
           </button>
@@ -212,7 +212,7 @@ export default async function PracticePage({ searchParams }: { searchParams?: Pr
                 </div>
                 <Link
                   href={`/practice/scoring?session=${s.id}`}
-                  className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white font-semibold hover:bg-emerald-700"
+                  className="rounded-md bg-accent-600 px-4 py-2 text-sm text-on-accent font-semibold hover:bg-accent-hover"
                 >
                   Open
                 </Link>

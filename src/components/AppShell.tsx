@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     CHROME_HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
-    <div className="page" style={hideChrome ? { paddingBottom: 24 } : undefined}>
+    <div className={hideChrome ? "page page-bare" : "page"}>
       {!hideChrome && (
         <header className="brand-bar">
           <Link href="/dashboard" className="brand-link" aria-label="Go to dashboard">
@@ -86,8 +86,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/settings"
             aria-label="Settings"
-            className={`rounded-full p-2 transition hover:bg-slate-100 ${
-              pathname.startsWith("/settings") ? "text-emerald-700" : "text-slate-500 hover:text-slate-800"
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-slate-100 ${
+              pathname.startsWith("/settings") ? "text-accent-700" : "text-slate-500 hover:text-slate-800"
             }`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -215,13 +215,13 @@ export default function PracticeScoringClient() {
         <div className="grid grid-cols-2 gap-3">
           <div className={`card ${winner === "player_a" ? "border-emerald-300 ring-1 ring-emerald-200" : ""}`}>
             {winner === "player_a" && (
-              <p className="text-xs font-semibold text-emerald-600 mb-1">Winner</p>
+              <p className="text-xs font-semibold text-emerald-700 mb-1">Winner</p>
             )}
             {statsA && <StatGrid stats={statsA} name={playerAName} />}
           </div>
           <div className={`card ${winner === "player_b" ? "border-emerald-300 ring-1 ring-emerald-200" : ""}`}>
             {winner === "player_b" && (
-              <p className="text-xs font-semibold text-emerald-600 mb-1">Winner</p>
+              <p className="text-xs font-semibold text-emerald-700 mb-1">Winner</p>
             )}
             {statsB && <StatGrid stats={statsB} name={playerBName} />}
           </div>
@@ -237,7 +237,7 @@ export default function PracticeScoringClient() {
               <p className="text-xs text-slate-600">{legsToPlay} leg{legsToPlay !== 1 ? "s" : ""} played</p>
               <a
                 href="/dashboard"
-                className="rounded-md bg-emerald-600 px-4 py-3 text-center text-white font-semibold hover:bg-emerald-700"
+                className="rounded-md bg-accent-600 px-4 py-3 text-center text-on-accent font-semibold hover:bg-accent-hover"
               >
                 Dashboard
               </a>
@@ -255,7 +255,7 @@ export default function PracticeScoringClient() {
               </p>
               <button
                 onClick={goToNextLeg}
-                className="rounded-md bg-emerald-600 px-4 py-3 text-white font-semibold hover:bg-emerald-700"
+                className="rounded-md bg-accent-600 px-4 py-3 text-on-accent font-semibold hover:bg-accent-hover"
               >
                 Start leg {legIndex + 1}
               </button>
@@ -272,7 +272,7 @@ export default function PracticeScoringClient() {
               <div className="flex items-center gap-2">
                 <span className="text-sm text-slate-600 flex-1">Delete this session?</span>
                 <button
-                  className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                  className="rounded-md bg-red-fill px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
                   onClick={deleteSession}
                   disabled={pending || saveError !== null || !meta}
                 >
@@ -313,7 +313,7 @@ export default function PracticeScoringClient() {
           </a>
           <a
             href="/practice"
-            className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+            className="rounded-md border border-accent-200 bg-accent-50 px-2 py-1 text-xs font-semibold text-accent-700 hover:bg-accent-100"
           >
             Sessions
           </a>
@@ -328,7 +328,7 @@ export default function PracticeScoringClient() {
         <div className="flex gap-2">
           <button
             className={`px-3 py-1 rounded-md text-sm font-semibold ${
-              activeSide === "a" ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-800"
+              activeSide === "a" ? "bg-accent-600 text-on-accent" : "bg-slate-200 text-slate-800"
             }`}
             disabled={pending || saveError !== null} onClick={() => setActiveSide("a")}
           >
@@ -336,7 +336,7 @@ export default function PracticeScoringClient() {
           </button>
           <button
             className={`px-3 py-1 rounded-md text-sm font-semibold ${
-              activeSide === "b" ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-800"
+              activeSide === "b" ? "bg-accent-600 text-on-accent" : "bg-slate-200 text-slate-800"
             }`}
             disabled={pending || saveError !== null} onClick={() => setActiveSide("b")}
           >
@@ -350,24 +350,24 @@ export default function PracticeScoringClient() {
       <div className="flex gap-2">
         <div
           className={`flex-1 rounded-lg border px-3 py-2 ${
-            activeSide === "a" ? "border-emerald-300 bg-emerald-50" : "border-slate-200 bg-white"
+            activeSide === "a" ? "border-accent-300 bg-accent-50" : "border-slate-200 bg-white"
           }`}
         >
-          <p className="text-xs uppercase font-medium text-emerald-700 truncate">{playerAName}</p>
-          <p className="text-3xl font-bold text-emerald-900">{remainingA}</p>
+          <p className="text-xs uppercase font-medium text-accent-700 truncate">{playerAName}</p>
+          <p className="text-3xl font-bold text-accent-900">{remainingA}</p>
           {activeSide === "a" && finishHintA && (
-            <p className="text-xs text-emerald-600 mt-0.5">{finishHintA}</p>
+            <p className="text-xs text-accent-700 mt-0.5">{finishHintA}</p>
           )}
         </div>
         <div
           className={`flex-1 rounded-lg border px-3 py-2 ${
-            activeSide === "b" ? "border-emerald-300 bg-emerald-50" : "border-slate-200 bg-white"
+            activeSide === "b" ? "border-accent-300 bg-accent-50" : "border-slate-200 bg-white"
           }`}
         >
           <p className="text-xs uppercase font-medium text-slate-600 truncate">{playerBName}</p>
           <p className="text-3xl font-bold text-slate-900">{remainingB}</p>
           {activeSide === "b" && finishHintB && (
-            <p className="text-xs text-emerald-600 mt-0.5">{finishHintB}</p>
+            <p className="text-xs text-accent-700 mt-0.5">{finishHintB}</p>
           )}
         </div>
       </div>
@@ -376,7 +376,7 @@ export default function PracticeScoringClient() {
       <ConnectionBanner />
       <ScoreSaveStatus pending={pending} saved={saved} error={saveError} retry={retrySave} reload={reloadLatest} />
 
-      {finishScore !== null && <div className="rounded-md bg-emerald-50 p-3">
+      {finishScore !== null && <div className="rounded-md bg-accent-50 p-3">
         <p>How many darts on the checkout?</p>
         {[1, 2, 3].map(d => <button key={d} className="btn-secondary m-1" disabled={pending || saveError !== null || !canFinishFrom(finishScore, d)} onClick={() => submitScore(d, finishScore)}>{d} dart{d > 1 ? "s" : ""}</button>)}
         <button className="btn-secondary" disabled={pending || saveError !== null} onClick={() => setFinishScore(null)}>Cancel</button>
@@ -394,7 +394,7 @@ export default function PracticeScoringClient() {
           </button>
         ))}
         <button
-          className="rounded-md bg-emerald-600 text-white py-3 font-semibold hover:bg-emerald-700 disabled:opacity-50"
+          className="rounded-md bg-accent-600 text-on-accent py-3 font-semibold hover:bg-accent-hover disabled:opacity-50"
           onClick={() => submitScore()}
           disabled={pending || saveError !== null || !meta}
         >
@@ -430,7 +430,7 @@ export default function PracticeScoringClient() {
           <div className="flex items-center gap-2">
             <span className="text-sm text-slate-600 flex-1">Delete this session?</span>
             <button
-              className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              className="rounded-md bg-red-fill px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
               onClick={deleteSession}
               disabled={pending || saveError !== null || !meta}
             >

@@ -58,6 +58,15 @@ The dashboard shows every match in progress (and, for 15 minutes, its result) as
 
 Do not change these RPC signatures without a plan for old and new app instances running side by side during a deploy.
 
+## Colour schemes
+
+`src/lib/themes.ts` is the only place colours are set. The root layout reads the `wgd_theme` cookie and sends the chosen scheme's CSS variables with the page, so there is no flash of the wrong colours. Settings → Appearance (`src/app/settings/ThemePicker.tsx`) previews a scheme and stores it with a server action. The choice belongs to the phone; nothing is saved in the database.
+
+- Tailwind's `slate`, `accent`, `emerald`, `red`, `amber`, `purple` and `blue` shades resolve to those variables. Low shades are surfaces and high shades are text in every scheme.
+- `accent` is the scheme's own colour. `emerald` means won, saved or good, and stays green in every scheme. Pick by meaning.
+- Solid buttons are `bg-accent-600 text-on-accent`, or a `-fill` colour (such as `bg-red-fill`) with `text-white`.
+- `__tests__/themes.test.ts` checks contrast for every scheme. To add one, append it to `THEMES`; it appears in Settings by itself.
+
 ## Statistics
 
 Statistics are computed in TypeScript from the season's games and events (`src/data/stats.ts`, `src/data/form.ts`, `src/data/seasonSummary.ts`). The loaded season is cached per season and invalidated whenever a score, undo or deletion changes it. Busts count darts but not points; averages are points over darts across legs, not a mean of leg averages.

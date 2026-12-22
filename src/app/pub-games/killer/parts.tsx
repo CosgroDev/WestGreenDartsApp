@@ -30,7 +30,7 @@ export function DartIndicator({ thrown, total }: { thrown: number; total: number
           key={i}
           className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-sm font-bold ${
             i < thrown
-              ? "bg-red-500 border-red-600 text-white"
+              ? "bg-red-fill border-red-600 text-white"
               : "bg-white border-slate-300 text-slate-300"
           }`}
         >
@@ -46,10 +46,10 @@ export function DartIndicator({ thrown, total }: { thrown: number; total: number
 type Multiplier = "SO" | "SI" | "D" | "T";
 
 const MULTIPLIER_OPTIONS: { value: Multiplier; label: string; sub: string; style: string; activeStyle: string }[] = [
-  { value: "SO", label: "S", sub: "big",   style: "bg-slate-100 text-slate-800 border-2 border-slate-200", activeStyle: "bg-emerald-600 text-white border-2 border-emerald-700" },
-  { value: "SI", label: "S", sub: "small", style: "bg-slate-100 text-slate-800 border-2 border-slate-200", activeStyle: "bg-emerald-600 text-white border-2 border-emerald-700" },
-  { value: "D",  label: "D", sub: "double", style: "bg-blue-50 text-blue-800 border-2 border-blue-200",   activeStyle: "bg-blue-600 text-white border-2 border-blue-700" },
-  { value: "T",  label: "T", sub: "treble", style: "bg-purple-50 text-purple-800 border-2 border-purple-200", activeStyle: "bg-purple-600 text-white border-2 border-purple-700" },
+  { value: "SO", label: "S", sub: "big",   style: "bg-slate-100 text-slate-800 border-2 border-slate-200", activeStyle: "bg-accent-600 text-on-accent border-2 border-accent-700" },
+  { value: "SI", label: "S", sub: "small", style: "bg-slate-100 text-slate-800 border-2 border-slate-200", activeStyle: "bg-accent-600 text-on-accent border-2 border-accent-700" },
+  { value: "D",  label: "D", sub: "double", style: "bg-blue-50 text-blue-800 border-2 border-blue-200",   activeStyle: "bg-blue-fill text-white border-2 border-blue-700" },
+  { value: "T",  label: "T", sub: "treble", style: "bg-purple-50 text-purple-800 border-2 border-purple-200", activeStyle: "bg-purple-fill text-white border-2 border-purple-700" },
 ];
 
 export function SegmentKeypad({ onSelect, label }: { onSelect: (seg: string) => void; label: string }) {
@@ -152,7 +152,7 @@ export function PlayerList({
               isEliminated
                 ? "bg-slate-50 border-slate-100 opacity-50"
                 : isCurrent
-                ? "bg-emerald-50 border-emerald-300"
+                ? "bg-accent-50 border-accent-300"
                 : isOwner
                 ? "bg-amber-50 border-amber-200"
                 : "bg-white border-slate-200"
@@ -160,7 +160,7 @@ export function PlayerList({
           >
             <div className="flex items-center gap-2 min-w-0">
               <span className={`text-base font-semibold truncate ${isEliminated ? "line-through text-slate-400" : ""}`}>
-                {isCurrent && <span className="text-emerald-600 mr-1">▶</span>}
+                {isCurrent && <span className="text-accent-700 mr-1">▶</span>}
                 {p.name}
               </span>
               {isOwner && !isEliminated && (
@@ -181,7 +181,7 @@ export function PlayerList({
                   </button>
                   <button
                     onClick={() => onUpdate(adjustLives(game, p.id, +1))}
-                    className="w-7 h-7 rounded bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center active:scale-90"
+                    className="w-7 h-7 rounded bg-accent-100 text-accent-700 font-bold text-sm flex items-center justify-center active:scale-90"
                   >
                     +
                   </button>

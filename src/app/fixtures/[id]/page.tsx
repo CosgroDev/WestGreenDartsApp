@@ -8,6 +8,8 @@ import { getPlayers } from "@/data/players";
 import { getGamesForFixture, type Game } from "@/data/games";
 import { getSeasonOpposition } from "@/data/stats";
 import { DIFFICULTY_LABEL, DIFFICULTY_TONE, fieldAverage, gameDifficulty, signed, type Difficulty } from "@/lib/opposition";
+import { fixtureResult } from "@/lib/fixtureResult";
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { deleteMatchAction } from "./actions";
 import { CreateGameForm } from "./CreateGameClient";
 import { TeamAiReview } from "./TeamAiReview";
@@ -141,13 +143,16 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
   const westLegsTotal = grouped.reduce((sum, g) => sum + g.westWins, 0);
   const oppLegsTotal = grouped.reduce((sum, g) => sum + g.oppWins, 0);
   const legDiff = westLegsTotal - oppLegsTotal;
-  const resultLabel =
-    westLegsTotal > oppLegsTotal
-      ? "West Green win"
-      : oppLegsTotal > westLegsTotal
-      ? `${fixture.opponent} win`
-      : "Draw";
-  const resultTone = westLegsTotal > oppLegsTotal ? "emerald" : oppLegsTotal > westLegsTotal ? "red" : "amber";
+  const settled = grouped.filter((g) => g.status !== "in_progress");
+  const result = fixtureResult(grouped);
+  const resultLabel = {
+    scheduled: "Not started",
+    in_progress: "In progress",
+    win: "West Green win",
+    loss: `${fixture.opponent} win`,
+    draw: "Draw"
+  }[result];
+  const resultTone = result === "win" ? "emerald" : result === "loss" ? "red" : "amber";
 
   const leastDartsOverall = games.reduce<number | null>((min, g) => {
     if (g.darts_thrown == null) return min;
@@ -279,7 +284,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
           <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <p className="text-xs uppercase tracking-wide text-slate-500">W / D / L</p>
             <p className="text-xl font-semibold text-slate-900 mt-1">
-              {grouped.filter((g) => g.westWins > g.oppWins).length} / {grouped.filter((g) => g.westWins === g.oppWins).length} / {grouped.filter((g) => g.westWins < g.oppWins).length}
+              {settled.filter((g) => g.westWins > g.oppWins).length} / {settled.filter((g) => g.westWins === g.oppWins).length} / {settled.filter((g) => g.westWins < g.oppWins).length}
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm sm:col-span-1">
@@ -365,15 +370,17 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
                             name="westId"
                             value={match.games[0]?.west_green_player_id ?? ""}
                           />
-                          <button
-                            title="Delete game"
-                            aria-label="Delete game"
-                            className="rounded-full border border-slate-300 w-9 h-9 flex items-center justify-center text-slate-500 hover:border-red-200 hover:text-red-600"
+                          <ConfirmSubmit
+                            label="Delete game"
+                            title={`Delete ${match.westPlayerName} vs ${match.opponentPlayer}?`}
+                            detail="The game and every score in it will be removed from the fixture and the season stats."
+                            confirmLabel="Delete game"
+                            className="rounded-full border border-slate-300 w-11 h-11 flex items-center justify-center text-slate-500 hover:border-red-200 hover:text-red-600"
                           >
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                               <path d="M18 6L6 18M6 6l12 12" />
                             </svg>
-                          </button>
+                          </ConfirmSubmit>
                         </form>
                       </div>
                     </div>
@@ -391,7 +398,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
                   .map((match, idx) => (
                     <div
                       key={match.matchKey + "-done"}
-                      className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-emerald-200 transition"
+                      className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-accent-200 transition"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex flex-col gap-1">
@@ -437,7 +444,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
                           {match.latestGameId && (
                             <Link
                               href={`/matches/${match.latestGameId}`}
-                              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:border-emerald-200 hover:text-emerald-700"
+                              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:border-accent-200 hover:text-accent-700"
                               title="Match summary & insights"
                               aria-label="Match summary and insights"
                             >
@@ -456,17 +463,19 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
                               name="westId"
                               value={match.games[0]?.west_green_player_id ?? ""}
                             />
-                            <button
-                              title="Delete game"
-                              aria-label="Delete game"
-                              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:border-red-200 hover:text-red-600"
+                            <ConfirmSubmit
+                              label="Delete game"
+                              title={`Delete ${match.westPlayerName} vs ${match.opponentPlayer}?`}
+                              detail="The game and every score in it will be removed from the fixture and the season stats."
+                              confirmLabel="Delete game"
+                              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:border-red-200 hover:text-red-600"
                             >
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M3 6h18" />
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
                                 <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                               </svg>
-                            </button>
+                            </ConfirmSubmit>
                           </form>
                         </div>
                       </div>
@@ -479,7 +488,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
       </section>
 
       {allMatchesComplete && (
-        <section className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgba(255, 212, 59, 0.08)" }}>
+        <section className="card !border-amber-200" style={{ boxShadow: "0 0 24px rgb(var(--c-amber-700) / 0.08)" }}>
           <h2 className="text-lg font-semibold mb-2">✨ AI team performance review</h2>
           <TeamAiReview
             fixtureId={fixture.id}

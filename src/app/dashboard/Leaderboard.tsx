@@ -195,10 +195,10 @@ function DetailStat({ label, value }: { label: string; value: string }) {
 }
 
 const AURA_STYLES: Record<string, string> = {
-  inferno: "border-orange-300 bg-orange-50 text-orange-900",
-  electric: "border-violet-300 bg-violet-50 text-violet-900",
-  sparkling: "border-sky-300 bg-sky-50 text-sky-900",
-  glimmer: "border-indigo-200 bg-indigo-50 text-indigo-800",
+  inferno: "border-amber-300 bg-amber-50 text-amber-900",
+  electric: "border-purple-300 bg-purple-50 text-purple-900",
+  sparkling: "border-blue-300 bg-blue-50 text-blue-900",
+  glimmer: "border-slate-300 bg-slate-100 text-slate-800",
   steady: "border-slate-200 bg-slate-50 text-slate-600",
 };
 
@@ -305,7 +305,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function PerformanceBreakdown({ rating }: { rating: PlayerPerformance }) {
   const format = (value: number | null, percent: boolean) => value === null ? "No data" : value.toFixed(1) + (percent ? "%" : "");
   return <details className="border-t border-slate-200 pt-2 text-xs">
-    <summary className="cursor-pointer font-semibold text-emerald-800">Score breakdown</summary>
+    <summary className="cursor-pointer font-semibold text-accent-800">Score breakdown</summary>
     {rating.reasons.length > 0 && <p className="mt-2 text-slate-700">Provisional: {rating.reasons.join("; ")}.</p>}
     <p className="mt-2 text-slate-600">These contributions sum to {rating.score === null ? "no score yet" : rating.score.toFixed(1) + "/100"}. Values below are rounded.</p>
     <dl className="mt-2 space-y-3">

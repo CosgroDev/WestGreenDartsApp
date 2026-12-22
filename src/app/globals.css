@@ -3,15 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --bg-deep: #070d18;
-  --surface: #0e1a2e;
-  --surface-raised: #13223b;
-  --hairline: #243756;
-  --text: #e8eef7;
-  --text-dim: #93a5c4;
-  --green: #12b886;
-  --green-deep: #0ca678;
-  --gold: #ffd43b;
+  /* The --c-* triples come from the chosen colour scheme: src/lib/themes.ts. */
+  --bg-deep: rgb(var(--c-bg));
+  --surface: rgb(var(--c-surface));
+  --surface-raised: rgb(var(--c-raised));
+  --text: rgb(var(--c-slate-800));
+  --text-dim: rgb(var(--c-slate-500));
+  --green: rgb(var(--c-accent-700));
+  --gold: rgb(var(--c-amber-700));
   color: var(--text);
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -25,8 +24,8 @@ body {
   min-height: 100vh;
   color: var(--text);
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(18, 184, 134, 0.14), transparent),
-    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(250, 176, 5, 0.07), transparent),
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(var(--c-accent-700) / 0.14), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgb(var(--c-trim) / 0.07), transparent),
     var(--bg-deep);
   background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
@@ -36,26 +35,32 @@ body {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 12px 12px calc(84px + env(safe-area-inset-bottom));
+  padding: 12px max(12px, env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
 
 @media (min-width: 768px) {
   .page {
-    padding: 16px 20px calc(96px + env(safe-area-inset-bottom));
+    padding: 16px max(20px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   }
 }
 
-/* Remap legacy light-theme surfaces onto dark glass surfaces. */
+/* Screens without the app bar keep clear of the notch themselves. */
+.page-bare {
+  padding-top: calc(12px + env(safe-area-inset-top));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* A "white" panel is the scheme's raised surface. */
 .bg-white {
   background-color: var(--surface-raised);
 }
 
 .card {
-  background: linear-gradient(165deg, rgba(26, 42, 68, 0.75), rgba(14, 26, 46, 0.92));
+  background: linear-gradient(165deg, rgb(var(--c-raised) / 0.85), rgb(var(--c-surface) / 0.92));
   border-radius: 16px;
-  border: 1px solid rgba(60, 86, 130, 0.35);
+  border: 1px solid rgb(var(--c-slate-300) / 0.6);
   padding: 18px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 16px 40px rgb(0 0 0 / var(--shadow));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -72,10 +77,10 @@ body {
   margin: -12px -12px 14px;
   padding: 10px 14px;
   padding-top: calc(10px + env(safe-area-inset-top));
-  background: rgba(7, 13, 24, 0.78);
+  background: rgb(var(--c-bg) / 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(60, 86, 130, 0.3);
+  border-bottom: 1px solid rgb(var(--c-slate-300) / 0.6);
 }
 
 @media (min-width: 768px) {
@@ -98,7 +103,7 @@ body {
 
 .brand-logo {
   border-radius: 9999px;
-  box-shadow: 0 0 0 2px rgba(18, 184, 134, 0.45), 0 0 18px rgba(18, 184, 134, 0.35);
+  box-shadow: 0 0 0 2px rgb(var(--c-trim) / 0.6), 0 0 18px rgb(var(--c-accent-700) / 0.35);
 }
 
 .brand-wordmark {
@@ -113,10 +118,10 @@ body {
   z-index: 50;
   display: flex;
   justify-content: center;
-  background: rgba(7, 13, 24, 0.85);
+  background: rgb(var(--c-bg) / 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid rgba(60, 86, 130, 0.35);
+  border-top: 1px solid rgb(var(--c-slate-300) / 0.6);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -150,22 +155,22 @@ body {
 }
 
 .bottom-nav-item.active svg {
-  filter: drop-shadow(0 0 6px rgba(18, 184, 134, 0.6));
+  filter: drop-shadow(0 0 6px rgb(var(--c-accent-700) / 0.6));
 }
 
 /* ---------- Reusable controls ---------- */
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-white font-semibold transition active:scale-[0.98];
-    box-shadow: 0 4px 18px rgba(12, 166, 120, 0.35);
+    @apply inline-flex items-center justify-center rounded-xl bg-accent-600 px-4 py-2.5 text-on-accent font-semibold transition active:scale-[0.98];
+    box-shadow: 0 4px 18px rgb(var(--c-accent-600) / 0.35);
   }
   .btn-primary:hover {
-    @apply bg-emerald-700;
+    @apply bg-accent-hover;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center rounded-xl bg-slate-100 px-4 py-2.5 text-slate-800 font-semibold transition hover:bg-slate-200 active:scale-[0.98];
-    border: 1px solid rgba(60, 86, 130, 0.4);
+    border: 1px solid rgb(var(--c-slate-300) / 0.6);
   }
   .input {
     @apply rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-slate-900;
@@ -180,16 +185,15 @@ select,
 textarea {
   background-color: var(--surface);
   color: var(--text);
-  color-scheme: dark;
 }
 
 ::selection {
-  background: rgba(18, 184, 134, 0.4);
+  background: rgb(var(--c-accent-700) / 0.4);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #33476b transparent;
+  scrollbar-color: rgb(var(--c-slate-300)) transparent;
 }
 
 /* ---------- Scoring ---------- */
@@ -197,7 +201,7 @@ textarea {
 .score-panel {
   position: relative;
   border-radius: 18px;
-  border: 1px solid rgba(60, 86, 130, 0.4);
+  border: 1px solid rgb(var(--c-slate-300) / 0.6);
   background: var(--surface);
   padding: 14px 12px;
   text-align: center;
@@ -208,15 +212,15 @@ textarea {
 }
 
 .score-panel.active {
-  border-color: rgba(18, 184, 134, 0.8);
-  background: linear-gradient(180deg, rgba(18, 184, 134, 0.16), rgba(14, 26, 46, 0.9));
-  box-shadow: 0 0 0 1px rgba(18, 184, 134, 0.5), 0 0 28px rgba(18, 184, 134, 0.28);
+  border-color: rgb(var(--c-accent-700) / 0.8);
+  background: linear-gradient(180deg, rgb(var(--c-accent-700) / 0.16), rgb(var(--c-surface) / 0.9));
+  box-shadow: 0 0 0 1px rgb(var(--c-accent-700) / 0.5), 0 0 28px rgb(var(--c-accent-700) / 0.28);
   animation: panel-glow 2.2s ease-in-out infinite;
 }
 
 @keyframes panel-glow {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(18, 184, 134, 0.5), 0 0 24px rgba(18, 184, 134, 0.22); }
-  50% { box-shadow: 0 0 0 1px rgba(18, 184, 134, 0.7), 0 0 36px rgba(18, 184, 134, 0.4); }
+  0%, 100% { box-shadow: 0 0 0 1px rgb(var(--c-accent-700) / 0.5), 0 0 24px rgb(var(--c-accent-700) / 0.22); }
+  50% { box-shadow: 0 0 0 1px rgb(var(--c-accent-700) / 0.7), 0 0 36px rgb(var(--c-accent-700) / 0.4); }
 }
 
 .score-remaining {
@@ -238,7 +242,7 @@ textarea {
 .keypad-key {
   border-radius: 14px;
   background: var(--surface-raised);
-  border: 1px solid rgba(60, 86, 130, 0.4);
+  border: 1px solid rgb(var(--c-slate-300) / 0.6);
   color: var(--text);
   font-size: 26px;
   font-weight: 700;
@@ -248,8 +252,29 @@ textarea {
   user-select: none;
 }
 
+.keypad-key.bg-accent-600 {
+  background: rgb(var(--c-accent-600));
+  color: rgb(var(--c-on-accent));
+}
+
+.quick-score {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--c-slate-300));
+  background: rgb(var(--c-slate-100));
+  color: rgb(var(--c-slate-700));
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.keypad-key,
+.quick-score {
+  touch-action: manipulation;
+}
+
+.quick-score:active,
 .keypad-key:active {
-  background: #21345a;
+  background: rgb(var(--c-slate-200));
   transform: scale(0.96);
 }
 
@@ -258,8 +283,8 @@ textarea {
   align-items: center;
   gap: 10px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 212, 59, 0.45);
-  background: linear-gradient(120deg, rgba(255, 212, 59, 0.14), rgba(250, 176, 5, 0.06));
+  border: 1px solid rgb(var(--c-amber-700) / 0.45);
+  background: linear-gradient(120deg, rgb(var(--c-amber-700) / 0.14), rgb(var(--c-trim) / 0.06));
   color: var(--gold);
   padding: 16px 18px;
   font-size: clamp(1.25rem, 5vw, 1.5rem);
@@ -269,22 +294,71 @@ textarea {
 }
 
 @keyframes finish-pulse {
-  0%, 100% { box-shadow: 0 0 0 rgba(255, 212, 59, 0); }
-  50% { box-shadow: 0 0 22px rgba(255, 212, 59, 0.25); }
+  0%, 100% { box-shadow: 0 0 0 rgb(var(--c-amber-700) / 0); }
+  50% { box-shadow: 0 0 22px rgb(var(--c-amber-700) / 0.25); }
 }
 
 .leg-dot {
   width: 10px;
   height: 10px;
   border-radius: 9999px;
-  border: 1.5px solid #33476b;
+  border: 1.5px solid rgb(var(--c-slate-300));
   display: inline-block;
 }
 
 .leg-dot.won {
   background: var(--green);
   border-color: var(--green);
-  box-shadow: 0 0 8px rgba(18, 184, 134, 0.7);
+  box-shadow: 0 0 8px rgb(var(--c-accent-700) / 0.7);
+}
+
+/* The league scorer on a phone: scores and keypad share exactly one screen, and
+   the keys take whatever height is left. svh is the height with the browser's
+   toolbars showing, so nothing hides behind them. Visits are below, by scrolling. */
+.play-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: calc(100svh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.play-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.play-layout .score-panel { padding: 8px; }
+.play-remaining { font-size: clamp(2.75rem, 9svh, 4.5rem); }
+.play-finish { padding: 6px 14px; font-size: 1.25rem; }
+.play-entry { flex: 1; min-width: 0; max-height: 560px; }
+.play-keys { flex: 1; grid-template-rows: repeat(4, minmax(44px, 1fr)); }
+.play-keys .keypad-key { padding: 0; }
+
+@media (orientation: portrait) and (max-height: 600px) {
+  .play-layout, .play-board { gap: 5px; }
+  .play-layout .score-panel { padding: 4px 8px; }
+  .play-remaining { font-size: 2.25rem; }
+  .play-finish { padding: 1px 14px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .page:has(.play-layout) { max-width: 1000px; }
+  .play-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .play-entry { max-height: none; }
+  .play-remaining { font-size: clamp(2.75rem, 18svh, 4.5rem); }
+}
+
+/* A small phone on its side has no room for four rows of full-height keys. */
+@media (orientation: landscape) and (max-height: 350px) {
+  .play-keys {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(44px, 1fr));
+  }
 }
 
 /* ---------- Oche view (big scoreboard for tablets) ---------- */
@@ -355,8 +429,6 @@ textarea {
 }
 
 .oche-quick {
-  flex: 1 1 30%;
-  justify-content: center;
   font-size: 1.05rem;
   padding-top: 10px;
   padding-bottom: 10px;
@@ -403,6 +475,26 @@ textarea {
   }
 }
 
+/* ---------- Confirmation sheet: rises from the thumb end of the screen ---------- */
+
+.confirm-sheet {
+  width: calc(100% - 24px);
+  max-width: 440px;
+  margin: auto auto calc(12px + env(safe-area-inset-bottom));
+  padding: 0;
+  border: 1px solid rgb(var(--c-slate-300));
+  border-radius: 20px;
+  background: var(--surface-raised);
+  color: var(--text);
+  text-align: left;
+}
+
+.confirm-sheet::backdrop { background: rgb(0 0 0 / 0.6); }
+
+@media (min-width: 768px) {
+  .confirm-sheet { margin: auto; }
+}
+
 /* ---------- Animations ---------- */
 
 .fade-up {
@@ -430,14 +522,14 @@ textarea {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  border: 2px solid #33476b;
+  border: 2px solid rgb(var(--c-slate-300));
   transition: all 0.15s ease;
 }
 
 .pin-dot.filled {
   background: var(--green);
   border-color: var(--green);
-  box-shadow: 0 0 10px rgba(18, 184, 134, 0.7);
+  box-shadow: 0 0 10px rgb(var(--c-accent-700) / 0.7);
 }
 
 /* Garden pea celebration: the portal stays above app chrome without blocking taps. */
@@ -520,11 +612,6 @@ button:disabled { cursor: wait; }
 button:focus-visible, summary:focus-visible, a:focus-visible, select:focus-visible {
   outline: 2px solid var(--green); outline-offset: 3px;
 }
-
-/* White text on the accent green is only 3.1:1. Filled green buttons use a
-   deeper green so their labels reach WCAG AA (5.0:1, 4.6:1 on hover). */
-.btn-primary, .bg-emerald-600.text-white { background-color: #087f5b; }
-.btn-primary:hover, .bg-emerald-600.text-white:hover { background-color: #09865f; }
 
 /* ---------- Live scoreboard (dashboard) ---------- */
 
