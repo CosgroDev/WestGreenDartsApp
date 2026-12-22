@@ -50,9 +50,9 @@ export default async function FixturesPage({
   const fixtureLosses = fixtures.filter((f) => f.status === "loss").length;
   const fixtureDraws = fixtures.filter((f) => f.status === "draw").length;
 
-  // Next upcoming fixture (future-dated)
+  // The next fixture nobody has started; one with games is shown as in progress.
   const now = new Date();
-  const upcoming = nextFixture(fixtures, now);
+  const upcoming = nextFixture(fixtures.filter((f) => f.status === "scheduled"), now);
 
   // Split into active (no final result yet) and completed.
   // Upcoming list leads with the next game: future fixtures soonest-first,
@@ -70,8 +70,8 @@ export default async function FixturesPage({
     .filter((f) => f.status === "win" || f.status === "loss" || f.status === "draw")
     .sort((a, b) => time(b) - time(a));
 
-  // Fixtures with games added but not yet finished — these are the matches
-  // currently being played, surfaced prominently at the top of the page.
+  // Fixtures being played: from the first game added until all six are settled,
+  // including between games. Surfaced prominently at the top of the page.
   const inProgressFixtures = fixtures
     .filter((f) => f.status === "in_progress")
     .sort((a, b) => time(b) - time(a));
@@ -201,7 +201,7 @@ export default async function FixturesPage({
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-600" />
             </span>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-              {inProgressFixtures.length === 1 ? "Game in progress" : "Games in progress"}
+              {inProgressFixtures.length === 1 ? "Match in progress" : "Matches in progress"}
             </p>
           </div>
           <div className="mt-3 flex flex-col gap-3">
@@ -216,7 +216,7 @@ export default async function FixturesPage({
                   </p>
                 </div>
                 <Link href={`/fixtures/${f.id}`} className="btn-primary shrink-0">
-                  Score
+                  Open
                 </Link>
               </div>
             ))}

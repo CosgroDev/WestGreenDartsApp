@@ -17,7 +17,7 @@ await db.query('insert into seasons(id,team_id,name,is_current) values($1,$2,$3,
 await db.query('insert into fixtures(id,team_id,season_id,starts_at,home,opponent) values($1,$2,$3,$4,true,$5)', [fixture, team, season, '2026-09-28T20:00:00Z', 'Smoke Visitors']);
 await db.query('insert into games(id,team_id,fixture_id,match_id,west_green_player_id,opponent_player,west_green_starts) values($1,$2,$3,$4,$5,$6,true)', [game, team, fixture, match, player, 'Visitor One']);
 
-const spare = randomUUID();
+const spare = randomUUID(), tonight = randomUUID();
 await db.query('insert into fixtures(id,team_id,season_id,starts_at,home,opponent) values($1,$2,$3,$4,true,$5)', [spare, team, season, '2027-03-01T20:00:00Z', 'Spare Visitors']);
 
 mkdirSync('smoke-verification', { recursive: true });
@@ -171,6 +171,24 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   console.log('SMOKE_SCORER_FIT_PASS: every scoring control is visible and at least 44px tall at seven phone sizes');
 
+  // 5e2. With no leg open, between legs or between games, the fixture is still in progress.
+  const spareGame = randomUUID();
+  await db.query("insert into fixtures(id,team_id,season_id,starts_at,home,opponent) values($1,$2,$3,now() - interval '1 hour',true,'Tonight Visitors')", [tonight, team, season]);
+  await page.goto(url('/dashboard'));
+  await page.getByRole('link', { name: /Next match · today.*Tonight Visitors/ }).waitFor();
+  await db.query("insert into games(id,team_id,fixture_id,match_id,west_green_player_id,opponent_player,west_green_starts,status,winner,completed_at,created_at) values($1,$2,$3,$4,$5,'Visitor Two',true,'completed','west_green',now() - interval '20 minutes',now() - interval '30 minutes')", [spareGame, team, tonight, randomUUID(), player]);
+  await page.goto(url('/fixtures/' + tonight));
+  await page.getByRole('heading', { name: 'Game in progress', exact: true }).waitFor();
+  assert.equal(await page.getByRole('heading', { name: /^Completed games/ }).count(), 0, 'A game between legs is listed as completed');
+  await db.query("insert into games(id,team_id,fixture_id,match_id,west_green_player_id,opponent_player,west_green_starts,status,winner,completed_at,created_at) select $1,team_id,fixture_id,match_id,west_green_player_id,opponent_player,west_green_starts,status,winner,completed_at,created_at from games where id=$2", [randomUUID(), spareGame]);
+  await page.goto(url('/fixtures/' + tonight));
+  await page.getByRole('heading', { name: 'Completed games (1)', exact: true }).waitFor();
+  await page.getByText('In progress', { exact: true }).waitFor();
+  await page.goto(url('/fixtures'));
+  await page.getByText('Matches in progress', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Completed', { exact: true }).count(), 0, 'A fixture between games is listed as completed');
+  console.log('SMOKE_BETWEEN_GAMES_PASS: a fixture between legs or games stays in progress');
+
   // 5f. Deleting asks first.
   await page.goto(url('/fixtures'));
   const fixtureExists = async () => Boolean(await one('select 1 from fixtures where id=$1', [spare]));
@@ -213,6 +231,7 @@ try {
   await page.goto(url('/dashboard?tab=players'));
   await page.getByText('Smoke Player').first().waitFor();
   assert.ok(eventReads() > before, 'The dashboard served statistics from before the leg was played');
+  await page.getByRole('link', { name: /Match in progress.*Tonight Visitors/ }).waitFor();
   const bodyText = await page.locator('body').innerText();
   assert.ok(/100(\.0)?%/.test(bodyText), 'The dashboard does not show the leg that was just won');
   before = eventReads();
@@ -237,7 +256,7 @@ try {
   await db.query('insert into doubles_practice_sessions(id,team_id) values($1,$2)', [drill.doubles_practice_sessions, team]);
   await db.query('insert into doubles_practice_players(session_id,player_id,throw_order) values($1,$2,0)', [drill.doubles_practice_sessions, player]);
   const practiceUrl = '/practice/scoring?session=' + drill.practice_sessions;
-  const pages = ['/dashboard', '/dashboard?tab=players', '/dashboard?tab=team', '/dashboard?tab=league', '/fixtures', '/fixtures/' + fixture, '/fixtures/' + spare,
+  const pages = ['/dashboard', '/dashboard?tab=players', '/dashboard?tab=team', '/dashboard?tab=league', '/fixtures', '/fixtures/' + fixture, '/fixtures/' + spare, '/fixtures/' + tonight,
     '/matches/' + game, '/players', '/players/' + player, '/practice', '/practice/121', '/practice/doubles', '/practice/checkout', '/pub-games/killer', '/seasons',
     '/settings', '/league-insights', practiceUrl, '/practice/121/scoring?session=' + drill.game_121_sessions,
     '/practice/checkout/scoring?session=' + drill.checkout_practice_sessions, '/practice/doubles/scoring?session=' + drill.doubles_practice_sessions];

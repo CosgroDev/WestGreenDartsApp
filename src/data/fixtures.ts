@@ -1,5 +1,7 @@
 import { type FixtureRow, type GameStatusRow, type SeasonRef } from "@/lib/dbRows";
 import { allRows } from "@/lib/database";
+import { fixtureResult, matchInProgress, nightOver, type FixtureResult } from "@/lib/fixtureResult";
+import { matchKey } from "@/lib/matchKey";
 import { supabaseServer } from "@/lib/supabaseServer";
 
 export type Fixture = {
@@ -11,7 +13,7 @@ export type Fixture = {
   notes: string | null;
   home: boolean;
   games_count: number;
-  status?: "win" | "loss" | "draw" | "in_progress" | "scheduled";
+  status?: FixtureResult;
   games?: { winner: string | null; status: string; deleted?: boolean | null }[];
 };
 
@@ -28,6 +30,20 @@ export type FixtureDetail = {
   aiTeamReviewAt: string | null;
 };
 
+function statusOf(startsAt: string, games: GameStatusRow[]): FixtureResult {
+  const over = nightOver(startsAt, games, Date.now());
+  const matches = new Map<string, GameStatusRow[]>();
+  for (const game of games) {
+    const key = matchKey(game);
+    matches.set(key, [...(matches.get(key) ?? []), game]);
+  }
+  return fixtureResult([...matches.values()].map((legs) => ({
+    inProgress: matchInProgress(legs, over),
+    westWins: legs.filter((g) => g.status === "completed" && g.winner === "west_green").length,
+    oppWins: legs.filter((g) => g.status === "completed" && g.winner === "opponent").length
+  })), over);
+}
+
 export async function getFixtures(seasonId?: string, includeGames = true): Promise<Fixture[]> {
   const supabase = await supabaseServer();
   if (!supabase) return [];
@@ -38,7 +54,7 @@ export async function getFixtures(seasonId?: string, includeGames = true): Promi
     .select(
       `id, starts_at, opponent, venue, notes, home,
        seasons(name)
-       ${includeGames ? ", games:games(status,winner,deleted)" : ""}`
+       ${includeGames ? ", games:games(status,winner,deleted,match_id,west_green_player_id,opponent_player,created_at)" : ""}`
     )
     .order("starts_at", { ascending: true }).order("id", { ascending: true });
     if (seasonId) query = query.eq("season_id", seasonId);
@@ -60,21 +76,7 @@ export async function getFixtures(seasonId?: string, includeGames = true): Promi
       home: f.home,
       games_count: activeGames.length,
       games: activeGames,
-      status: !includeGames ? undefined : (() => {
-        // No games added yet → the fixture is merely scheduled/upcoming.
-        if (activeGames.length === 0) return "scheduled";
-        // Any game still being played → the fixture is actively in progress,
-        // even if some games have already been completed.
-        const hasInProgress = activeGames.some((g: GameStatusRow) => g.status !== "completed");
-        if (hasInProgress) return "in_progress";
-        // All games completed → settle the fixture result.
-        const completed = activeGames.filter((g: GameStatusRow) => g.status === "completed");
-        const wins = completed.filter((g: GameStatusRow) => g.winner === "west_green").length;
-        const losses = completed.filter((g: GameStatusRow) => g.winner === "opponent").length;
-        if (wins > losses) return "win";
-        if (losses > wins) return "loss";
-        return "draw";
-      })()
+      status: includeGames ? statusOf(f.starts_at, activeGames) : undefined
     };
   });
 }
@@ -136,9 +138,9 @@ export async function getTeamRecord(seasonIds?: string[]): Promise<{
   if (error || !data)
     return { legWins: 0, legLosses: 0, legDraws: 0, legsFor: 0, legsAgainst: 0 };
 
-  const legWins = data.filter((g: GameStatusRow) => g.winner === "west_green").length;
-  const legLosses = data.filter((g: GameStatusRow) => g.winner === "opponent").length;
-  const legDraws = data.filter((g: GameStatusRow) => g.winner === null).length;
+  const legWins = data.filter((g) => g.winner === "west_green").length;
+  const legLosses = data.filter((g) => g.winner === "opponent").length;
+  const legDraws = data.filter((g) => g.winner === null).length;
   const legsFor = legWins + legDraws;
   const legsAgainst = legLosses + legDraws;
   return { legWins, legLosses, legDraws, legsFor, legsAgainst };

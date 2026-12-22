@@ -35,6 +35,8 @@ There is no browser Supabase client and no anon-key access. Row-level security i
 
 Core tables: `teams`, `players`, `seasons`, `fixtures`, `games` (one row per leg; legs of one match share `match_id`), `scoring_events` (one row per visit, for both sides).
 
+A fixture's status is not stored; `src/lib/fixtureResult.ts` works it out and every screen uses it. A fixture is in progress from its first game until all six matches have both legs played, including between games and between legs. A night that ended short of six is settled on what was played 12 hours after its start time or latest leg, and the dashboard then flags it.
+
 Practice and drills: `practice_sessions`/`practice_games`/`practice_events`, `game_121_*`, `checkout_practice_*`, `doubles_practice_*`.
 
 Stored AI output: `games.ai_review`, `fixtures.ai_team_review`, `seasons.ai_summary`, `player_ai_insights`.

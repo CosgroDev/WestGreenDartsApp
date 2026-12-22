@@ -72,7 +72,10 @@ export default async function DashboardPage() {
   const winRate = team.legs_played > 0 ? (team.legs_won / team.legs_played) * 100 : null;
 
   const now = new Date();
-  const upcoming = nextFixture(fixtures, now);
+  const inProgress = seasonToDate?.inProgress ?? [];
+  // A fixture that has started or finished tonight is no longer the next match.
+  const started = new Set([...inProgress, ...(seasonToDate?.fixtures ?? [])].map((f) => f.fixtureId));
+  const upcoming = nextFixture(fixtures.filter((f) => !started.has(f.id)), now);
 
   const overview = (
     <>
@@ -224,6 +227,19 @@ export default async function DashboardPage() {
       </header>
 
       <Suspense fallback={<div className="card text-sm text-slate-600" role="status">Checking for a live match…</div>}><LiveMatchesSection /></Suspense>
+
+      {inProgress.map((f) => (
+        <Link key={f.fixtureId} href={`/fixtures/${f.fixtureId}`} className="card !border-amber-300 flex items-center justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Match in progress</span>
+            <span className="mt-1 block truncate text-lg font-bold">
+              {f.home ? "Home vs" : "Away @"} {f.opponent}
+            </span>
+            <span className="block text-sm text-slate-600">{formatFixtureDate(f.startsAt)}</span>
+          </span>
+          <span className="shrink-0 text-xl text-amber-700" aria-hidden="true">→</span>
+        </Link>
+      ))}
 
       {seasonToDate && seasonToDate.anomalies.length > 0 && (
         <section className="card !border-red-200 !bg-red-50">

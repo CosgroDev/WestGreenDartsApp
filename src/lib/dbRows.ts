@@ -48,7 +48,7 @@ export type GameRow = {
 };
 
 /** The columns a fixture list needs from each of its games. */
-export type GameStatusRow = Pick<GameRow, "status" | "winner" | "deleted">;
+export type GameStatusRow = Pick<GameRow, "status" | "winner" | "deleted" | "match_id" | "west_green_player_id" | "opponent_player" | "created_at">;
 
 export type EventRow = {
   id: number;

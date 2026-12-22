@@ -8,7 +8,7 @@ import { getPlayers } from "@/data/players";
 import { getGamesForFixture, type Game } from "@/data/games";
 import { getSeasonOpposition } from "@/data/stats";
 import { DIFFICULTY_LABEL, DIFFICULTY_TONE, fieldAverage, gameDifficulty, signed, type Difficulty } from "@/lib/opposition";
-import { fixtureResult } from "@/lib/fixtureResult";
+import { fixtureResult, matchInProgress, MATCHES_PER_FIXTURE, nightOver } from "@/lib/fixtureResult";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { deleteMatchAction } from "./actions";
 import { CreateGameForm } from "./CreateGameClient";
@@ -23,7 +23,7 @@ type MatchGroup = {
   westWins: number;
   oppWins: number;
   resultLabel: string;
-  status: string;
+  inProgress: boolean;
   latestGameId?: string;
   westPlayerName: string;
   opponentPlayer: string;
@@ -48,6 +48,8 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
   if (!fixture) return notFound();
   // The season's typical opponent is the yardstick for a hard or an easy game.
   const fieldAvg = fieldAverage(await getSeasonOpposition(fixture.seasonId));
+
+  const over = nightOver(fixture.starts_at, games, Date.now());
 
   const grouped: MatchGroup[] = Array.from(
     games.reduce((map, g) => {
@@ -121,7 +123,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
       westWins: displayWestWins,
       oppWins: displayOppWins,
       resultLabel,
-      status: latest?.status ?? "in_progress",
+      inProgress: matchInProgress(sorted, over),
       latestGameId: latest?.id,
       westPlayerName: sorted[0]?.west_green_player_name || "TBD",
       opponentPlayer: sorted[0]?.opponent_player || "Opponent",
@@ -135,17 +137,17 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
     };
   });
 
-  const maxGames = 6;
+  const maxGames = MATCHES_PER_FIXTURE;
   const disableCreate = grouped.length >= maxGames;
   const allMatchesComplete =
-    grouped.length >= maxGames && grouped.every((g) => g.status !== "in_progress");
+    grouped.length >= maxGames && grouped.every((g) => !g.inProgress);
 
   const westLegsTotal = grouped.reduce((sum, g) => sum + g.westWins, 0);
   const oppLegsTotal = grouped.reduce((sum, g) => sum + g.oppWins, 0);
   const legDiff = westLegsTotal - oppLegsTotal;
-  const settled = grouped.filter((g) => g.status !== "in_progress");
+  const settled = grouped.filter((g) => !g.inProgress);
   const inProgress = grouped.length - settled.length;
-  const result = fixtureResult(grouped);
+  const result = fixtureResult(grouped, over);
   const resultLabel = {
     scheduled: "Not started",
     in_progress: "In progress",
@@ -225,7 +227,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
           <h2 className="mb-3 text-lg font-semibold">{inProgress === 1 ? "Game in progress" : "Games in progress"}</h2>
           <div className="flex flex-col gap-2">
             {grouped
-              .filter((g) => g.status === "in_progress")
+              .filter((g) => g.inProgress)
               .map((match, idx) => (
                 <div
                   key={match.matchKey}
@@ -410,7 +412,7 @@ export default async function FixtureDetailPage({ params: paramsPromise }: Props
             <p className="text-xl font-semibold text-slate-900 mt-1">
               {grouped.length}{" "}
               <span className="text-sm font-normal text-slate-500">
-                ({grouped.filter((g) => g.status !== "in_progress").length} completed)
+                ({settled.length} completed)
               </span>
             </p>
           </div>
