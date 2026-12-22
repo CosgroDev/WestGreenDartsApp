@@ -1,5 +1,6 @@
 import { supabaseServer } from "@/lib/supabaseServer";
 import { getDashboardStatistics } from "@/data/dashboard";
+import { getFixtures } from "@/data/fixtures";
 import { getGamesForFixture } from "@/data/games";
 import { getPlayerCards, getPlayerGameLog, getSeasonOpposition } from "@/data/stats";
 import { get121PlayerStats } from "@/data/game121";
@@ -126,4 +127,32 @@ it("season form excludes earlier seasons and incomplete two-leg matches", async 
     ...[0,1].map(i=>({id:"new"+i,match_id:"new",fixture_id:"f",west_green_player_id:"p",status:"completed",deleted:false,winner:"opponent",created_at:"2026-09-28",fixtures:{season_id:"s"}}))]});
   expect((await getPlayerForm("s"))[0].matches).toHaveLength(1);
   expect((await getPlayerForm("s"))[0].matches[0].result).toBe("L");
+});
+it("a fixture between games is in progress on every screen, not completed or missing matches", async () => {
+  jest.useFakeTimers({ now: Date.parse("2026-09-28T21:00:00Z"), doNotFake: ["nextTick", "setImmediate"] });
+  try {
+    const fixture={id:"f",season_id:"s",opponent:"Visitors",home:true,starts_at:"2026-09-28T20:00:00Z"};
+    const legs=(count:number)=>Array.from({length:count},(_,i)=>({id:"g"+i,match_id:"m"+Math.floor(i/2),fixture_id:"f",
+      west_green_player_id:"p",opponent_player:"Other",status:"completed",deleted:false,winner:"west_green",
+      created_at:"2026-09-28T20:10:00Z",fixtures:fixture}));
+    const read=async(count:number)=>{
+      const games=legs(count);
+      database({games,fixtures:[{...fixture,games}]});
+      return {season:await getSeasonToDate("s"),status:(await getFixtures("s"))[0].status};
+    };
+    // One game finished; five finished and the sixth between its legs.
+    for (const count of [1,2,11]) {
+      const {season,status}=await read(count);
+      expect(status).toBe("in_progress");
+      expect(season).toMatchObject({completedFixtures:0,anomalies:[],inProgress:[{fixtureId:"f"}]});
+    }
+    const done=await read(12);
+    expect(done.status).toBe("win");
+    expect(done.season).toMatchObject({completedFixtures:1,inProgress:[]});
+    // The next day a short night is settled and flagged, as before.
+    jest.setSystemTime(Date.parse("2026-09-29T21:00:00Z"));
+    const short=await read(2);
+    expect(short.status).toBe("win");
+    expect(short.season).toMatchObject({completedFixtures:0,inProgress:[],anomalies:[{fixtureId:"f",matchesFound:1}]});
+  } finally { jest.useRealTimers(); }
 });

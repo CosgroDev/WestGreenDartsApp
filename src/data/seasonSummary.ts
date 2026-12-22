@@ -1,11 +1,8 @@
 import { fixtureOf, type GameRow } from "@/lib/dbRows";
 import { allRows } from "@/lib/database";
 import { matchKey } from "@/lib/matchKey";
+import { MATCHES_PER_FIXTURE, matchInProgress, nightOver } from "@/lib/fixtureResult";
 import { supabaseServer } from "@/lib/supabaseServer";
-
-// A fixture is a night of up to 6 singles matches (each West Green player vs
-// one opponent, played over a set of legs). Mirrors the fixture page.
-const MATCHES_PER_FIXTURE = 6;
 
 export type SeasonFixtureResult = {
   fixtureId: string;
@@ -27,6 +24,13 @@ export type SeasonFixtureAnomaly = {
   matchesFound: number;
 };
 
+export type SeasonFixtureInProgress = {
+  fixtureId: string;
+  opponent: string;
+  home: boolean;
+  startsAt: string;
+};
+
 export type SeasonToDate = {
   seasonId: string;
   /** Completed fixtures act as the summary's fingerprint — it is regenerated
@@ -36,7 +40,9 @@ export type SeasonToDate = {
   fixtureWins: number;
   fixtureDraws: number;
   fixtureLosses: number;
-  /** Fixtures where every live game is completed but the matchup count isn't
+  /** Fixtures being played tonight, including between games. */
+  inProgress: SeasonFixtureInProgress[];
+  /** Fixtures whose night is over, where every live game is completed but the matchup count isn't
    *  6 — usually a match was deleted (e.g. a scoring correction gone wrong)
    *  and never re-entered. These fixtures look "finished" on the fixtures
    *  page but are silently excluded here and from the AI summary, so they're
@@ -73,6 +79,8 @@ export async function getSeasonToDate(seasonId: string, sharedGames?: GameRow[])
 
   const fixtures: SeasonFixtureResult[] = [];
   const anomalies: SeasonFixtureAnomaly[] = [];
+  const inProgress: SeasonFixtureInProgress[] = [];
+  const now = Date.now();
   for (const list of byFixture.values()) {
     const matches = new Map<string, GameRow[]>();
     list.forEach((g: GameRow) => {
@@ -82,11 +90,16 @@ export async function getSeasonToDate(seasonId: string, sharedGames?: GameRow[])
       matches.set(key, arr);
     });
 
-    const anyInProgress = list.some((g: GameRow) => g.status === "in_progress");
+    const f = fixtureOf(list[0]);
+    const over = nightOver(f.starts_at, list, now);
+    const anyInProgress = [...matches.values()].some((legs) => matchInProgress(legs, over));
+    if (!over && (anyInProgress || matches.size < MATCHES_PER_FIXTURE)) {
+      inProgress.push({ fixtureId: f.id, opponent: f.opponent, home: f.home, startsAt: f.starts_at });
+      continue;
+    }
     if (matches.size !== MATCHES_PER_FIXTURE && !anyInProgress) {
       // Every live game is settled but the matchup count is off — a match
       // was likely deleted rather than the night being genuinely unfinished.
-      const f = fixtureOf(list[0]);
       anomalies.push({ fixtureId: f.id, opponent: f.opponent, startsAt: f.starts_at, matchesFound: matches.size });
     }
     // Only count a fixture once it is fully played out.
@@ -108,7 +121,6 @@ export async function getSeasonToDate(seasonId: string, sharedGames?: GameRow[])
       else matchDraws += 1;
     }
 
-    const f = fixtureOf(list[0]);
     fixtures.push({
       fixtureId: f.id,
       opponent: f.opponent,
@@ -132,6 +144,7 @@ export async function getSeasonToDate(seasonId: string, sharedGames?: GameRow[])
     fixtureWins: fixtures.filter((f) => f.result === "win").length,
     fixtureDraws: fixtures.filter((f) => f.result === "draw").length,
     fixtureLosses: fixtures.filter((f) => f.result === "loss").length,
+    inProgress,
     anomalies
   };
 }
