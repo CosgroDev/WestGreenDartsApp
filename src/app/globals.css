@@ -410,11 +410,11 @@ textarea {
 .play-keys { flex: 1; grid-template-rows: repeat(4, minmax(44px, 1fr)); }
 .play-keys .keypad-key { padding: 0; }
 
-@media (orientation: portrait) and (max-height: 600px) {
+@media (orientation: portrait) and (max-height: 650px) {
   .play-layout, .play-board { gap: 5px; }
   .play-layout .score-panel { padding: 4px 8px; }
   .play-remaining { font-size: 2.25rem; }
-  .play-finish { padding: 1px 14px; }
+  .play-finish { padding: 1px 14px; font-size: 1.125rem; }
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
@@ -427,8 +427,8 @@ textarea {
   .play-remaining { font-size: clamp(2.75rem, 18svh, 4.5rem); }
 }
 
-/* A small phone on its side has no room for four rows of full-height keys. */
-@media (orientation: landscape) and (max-height: 350px) {
+/* A small phone has no room for four rows of full-height keys, above all when its font wraps the checkout hint. */
+@media (orientation: portrait) and (max-height: 650px), (orientation: landscape) and (max-height: 350px) {
   .play-keys {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(44px, 1fr));

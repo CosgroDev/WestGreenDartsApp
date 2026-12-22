@@ -76,3 +76,13 @@ export const scorerProblems = () => {
   }
   return found;
 };
+
+/**
+ * Runs in the page. The app uses each phone's own font, so layouts are checked in
+ * the test machine's font and again in this one, which is wider than any phone's.
+ */
+export const useWideFont = () => {
+  document.head.appendChild(Object.assign(document.createElement('style'), {
+    textContent: "*{font-family:'DejaVu Sans',Verdana,sans-serif!important}"
+  }));
+};

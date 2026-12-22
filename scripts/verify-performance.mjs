@@ -115,6 +115,13 @@ try{
  const ready121=async()=>{await page.waitForFunction(()=>{const input=document.getElementById('visit-score');return input&&!input.disabled;});};
  const read121=async(id)=>(await db.query('select * from game_121_sessions where id=$1',[id])).rows[0];
  const assert121Fits=async(label)=>{
+  await check121Fits(label);
+  // Phones use their own fonts; the layout must also hold in a wider one.
+  const wide=await page.addStyleTag({content:"*{font-family:'DejaVu Sans',Verdana,sans-serif!important}"});
+  await check121Fits(label+' in a wide font');
+  await wide.evaluate(style=>style.remove());
+ };
+ const check121Fits=async(label)=>{
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const failures=await page.evaluate(()=>{
    const issues=[],vv=window.visualViewport;

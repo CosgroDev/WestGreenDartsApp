@@ -6,7 +6,7 @@ import { createDatabase, startStack, watchPage, hashPin } from './lib/localStack
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { contrastProblems, mobileProblems, scorerProblems } from './lib/mobileChecks.mjs';
+import { contrastProblems, mobileProblems, scorerProblems, useWideFont } from './lib/mobileChecks.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
 
 const db = await createDatabase();
@@ -165,6 +165,8 @@ try {
     await page.goto(startUrl);
     await until('keypad ready', async () => await enter.isVisible() && !(await enter.isDisabled()));
     assert.deepEqual(await page.evaluate(scorerProblems), [], `Scoring screen at ${width}x${height}`);
+    await page.evaluate(useWideFont);
+    assert.deepEqual(await page.evaluate(scorerProblems), [], `Scoring screen at ${width}x${height} in a wide font`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   console.log('SMOKE_SCORER_FIT_PASS: every scoring control is visible and at least 44px tall at seven phone sizes');
@@ -266,6 +268,8 @@ try {
         document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{transition:none!important;animation:none!important}' }));
       });
       (await tab.evaluate(mobileProblems)).forEach(report);
+      await tab.evaluate(useWideFont);
+      (await tab.evaluate(mobileProblems)).forEach(problem => report('in a wide font, ' + problem));
       if (width !== 390) continue;
       for (const [theme, css] of Object.entries(schemes)) {
         await tab.evaluate(text => { document.getElementById('wgd-theme').textContent = text; }, css);
@@ -284,6 +288,8 @@ try {
     await until('practice keypad ready', async () => await enter.isVisible() && !(await enter.isDisabled()));
     await page.getByText(/^170 out:/).waitFor();
     assert.deepEqual(await page.evaluate(scorerProblems), [], `Practice screen at ${width}x${height}`);
+    await page.evaluate(useWideFont);
+    assert.deepEqual(await page.evaluate(scorerProblems), [], `Practice screen at ${width}x${height} in a wide font`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   console.log('SMOKE_PRACTICE_FIT_PASS');

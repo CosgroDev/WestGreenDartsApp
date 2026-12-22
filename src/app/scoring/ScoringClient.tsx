@@ -304,11 +304,11 @@ export default function ScoringPage() {
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </a>
-      <div className="text-center">
-        <h1 className="whitespace-nowrap text-base font-bold leading-tight min-[400px]:text-lg">501<span className="max-[359px]:hidden"> Double-Out</span></h1>
-        <p className="text-xs text-slate-500">Best of 2 legs</p>
+      <div className="min-w-0 text-center">
+        <h1 className="truncate text-base font-bold leading-tight min-[400px]:text-lg">501<span className="max-[379px]:hidden"> Double-Out</span></h1>
+        <p className="truncate text-xs text-slate-500">Best of 2 legs</p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           className="chip min-h-[44px] whitespace-nowrap border border-slate-300 bg-slate-100 text-slate-700 hover:border-accent-300"
